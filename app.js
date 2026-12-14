@@ -77,9 +77,6 @@
     $("ville").innerHTML = `<option value="">${esc(t("cityChoose"))}</option>` + S.villes.map((v) => `<option>${esc(v)}</option>`).join("");
   }
 
-  $("avis").innerHTML = S.avis.map((r) => `
-    <div class="review"><div class="s">${"★".repeat(r.note)}${"☆".repeat(5 - r.note)}</div>
-    <div>${esc(r.texte)}</div><div class="n">${esc(r.nom)} — ${esc(r.ville)} <small>${esc(t("verified"))}</small></div></div>`).join("");
   $("faq").innerHTML = S.faq.map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.r)}</p></details>`).join("");
 
   // ---------- Offres ----------
