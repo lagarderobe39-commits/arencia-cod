@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#2C3614" />
+  <title>Boutique</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="config.js"></script>
+  <script src="i18n.js"></script>
+</head>
+<body>
+  <div class="topbar"><div class="topbar-in" id="topbar"></div></div>
+
+  <main class="page">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="brand" id="brand"></div>
+      <h1 id="titre"></h1>
+      <p class="sub" id="sousTitre"></p>
+      <div class="chips" id="chips"></div>
+      <a href="#orderForm" class="btn" data-i18n="heroCta"></a>
+      <div class="from"><span data-i18n="from"></span> <b id="prixMin"></b></div>
+    </section>
+
+    <!-- Vidéo / photos -->
+    <section class="gallery">
+      <div class="main-img"><img id="mainImg" alt="" />
+        <span class="tag" data-i18n="todayOffer"></span>
+      </div>
+      <div class="thumbs" id="thumbs"></div>
+    </section>
+
+    <!-- Formulaire -->
+    <form id="orderForm" name="commande" method="POST" class="card" novalidate>
+      <p hidden><label>bot <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+      <input type="hidden" name="produit" />
+      <input type="hidden" name="quantite" />
+      <input type="hidden" name="total" />
+
+      <div class="card-head">
+        <h2 data-i18n="formTitle"></h2>
+        <p class="hint" data-i18n="formHint"></p>
+      </div>
+
+      <div class="card-body">
+        <label><span data-i18n="name"></span>
+          <input name="nom" required minlength="3" data-i18n-ph="namePh" autocomplete="name" />
+        </label>
+        <label><span data-i18n="phone"></span>
+          <input name="telephone" type="tel" inputmode="tel" dir="ltr" required data-i18n-ph="phonePh" autocomplete="tel" />
+        </label>
+        <label><span data-i18n="city"></span>
+          <select name="ville" id="ville" required></select>
+        </label>
+        <label><span data-i18n="address"></span>
+          <input name="adresse" required data-i18n-ph="addressPh" autocomplete="street-address" />
+        </label>
+
+        <div class="qty-label" data-i18n="quantity"></div>
+        <div class="offers" id="offers"></div>
+
+        <div class="summary">
+          <span data-i18n="total"></span>
+          <b id="totalTxt"></b>
+        </div>
+
+        <button type="submit" class="btn cta" id="submitBtn" data-i18n="cta"></button>
+        <p class="trust"><span data-i18n="trust"></span> • 🚚 <span id="livraison"></span></p>
+        <p class="error" id="formError" hidden></p>
+
+        <div class="urgency">
+          <div><span data-i18n="expires"></span> <b id="timer" dir="ltr">15:00</b></div>
+          <div><span data-i18n="stockPre"></span> <b id="stock"></b> <span data-i18n="stockPost"></span></div>
+          <div class="bar"><span id="stockBar"></span></div>
+        </div>
+      </div>
+    </form>
+
+    <!-- Prix (gardés pour le script) -->
+    <div class="price-row" hidden><span id="prix"></span><span id="prixBarre"></span><span id="economie"></span></div>
+
+    <!-- Points forts -->
+    <section class="block">
+      <div class="points" id="points"></div>
+      <a href="#orderForm" class="btn" data-i18n="heroCta"></a>
+    </section>
+
+    <!-- Description + affiches -->
+    <section class="block alt">
+      <h2 data-i18n="description"></h2>
+      <ul class="benefits" id="avantages"></ul>
+      <p class="desc" id="description"></p>
+      <div class="affiches" id="affiches"></div>
+    </section>
+
+    <section class="block">
+      <h2 data-i18n="reviews"></h2>
+      <div class="stars">★★★★★ <span data-i18n="reviewsCount"></span></div>
+      <div class="reviews" id="avis"></div>
+    </section>
+
+    <section class="block alt">
+      <h2 data-i18n="faq"></h2>
+      <div id="faq"></div>
+      <div class="guarantees">
+        <div>🚚<br /><span data-i18n="g1"></span></div>
+        <div>💵<br /><span data-i18n="g2"></span></div>
+        <div>↩️<br /><span data-i18n="g3"></span></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">© <span id="year"></span> <span id="footName"></span> — <span data-i18n="rights"></span></footer>
+
+  <a href="#orderForm" class="sticky-cta" id="stickyCta" data-i18n="sticky"></a>
+  <a class="wa" id="waBtn" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
+
+  <script src="app.js"></script>
+</body>
+</html>

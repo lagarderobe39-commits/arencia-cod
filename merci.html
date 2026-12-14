@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Merci</title>
+  <meta name="robots" content="noindex" />
+  <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="config.js"></script>
+  <script src="i18n.js"></script>
+</head>
+<body>
+  <div class="thanks">
+    <div class="ok">✔</div>
+    <h1 data-i18n="thanksTitle"></h1>
+    <p class="sub" data-i18n="thanksSub"></p>
+    <div class="card" id="recap"></div>
+    <a class="btn-wa" id="waConfirm" target="_blank" rel="noopener" data-i18n="waConfirm"></a>
+    <p style="margin-top:20px"><a href="index.html" data-i18n="back"></a></p>
+  </div>
+
+  <script>
+    const S = window.STORE;
+    document.documentElement.style.setProperty("--c", S.couleur);
+    document.title = t("thanksTitle");
+    const o = JSON.parse(sessionStorage.getItem("cod_order") || "null");
+    const recap = document.getElementById("recap");
+    const wa = document.getElementById("waConfirm");
+    if (o) {
+      const total = `${o.total} ${S.devise}`;
+      [[t("orderNo"), o.id], [t("product"), o.produit], [t("qty"), o.quantite], [t("name"), o.nom],
+       [t("phone"), o.telephone], [t("city"), o.ville], [t("address"), o.adresse], [t("total"), total]]
+        .forEach(([k, v]) => {
+          const d = document.createElement("div"); d.className = "row";
+          d.innerHTML = "<span></span><b></b>";
+          d.children[0].textContent = k; d.children[1].textContent = v;
+          recap.appendChild(d);
+        });
+      const msg = `${t("waConfirmMsg")}\n${t("orderNo")}: ${o.id}\n${o.produit} x${o.quantite}\n${t("total")}: ${total}\n${o.nom} — ${o.ville}`;
+      wa.href = `https://wa.me/${S.whatsapp}?text=${encodeURIComponent(msg)}`;
+      if (!S.whatsapp) wa.hidden = true;
+    } else {
+      recap.hidden = true;
+      wa.href = `https://wa.me/${S.whatsapp}`;
+      if (!S.whatsapp) wa.hidden = true;
+    }
+  </script>
+</body>
+</html>
