@@ -1,6 +1,6 @@
 // Service worker de l'app admin Arencia (GitHub Pages).
 // Garde seulement la coquille de l'admin. Les appels au serveur (Google Apps Script) ne passent jamais par le cache.
-const CACHE = "arencia-admin-v4";
+const CACHE = "arencia-admin-v5";
 const BASE = new URL("./", self.location).pathname;
 const SHELL = ["admin.html", "config.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"].map((f) => BASE + f);
 
