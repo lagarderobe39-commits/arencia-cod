@@ -15,18 +15,18 @@
   <title>Admin — Commandes</title>
   <script src="config.js"></script>
   <style>
-    :root { --c: #ff5a1f; --ink: #111827; --muted: #6b7280; --line: #e5e7eb; --bg: #f5f6f8; --ok: #16a34a; --bad: #dc2626; }
+    :root { --c: #3E4A1F; --lime: #A8C256; --wa: #25d366; --ink: #1f2a12; --muted: #6b7280; --line: #e5e7eb; --bg: #f5f6f8; --ok: #16a34a; --bad: #dc2626; }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); font-size: 14px; }
     button, select, input { font: inherit; }
-    .top { background: var(--ink); color: #fff; padding: 0 20px; height: 56px; display: flex; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 5; }
+    .top { background: #2C3614; color: #fff; padding: 0 20px; height: 56px; display: flex; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 5; }
     .top b { font-size: 17px; }
     .tabs { display: flex; gap: 4px; margin-inline-start: 12px; }
     .tabs button { background: transparent; color: #cbd5e1; border: 0; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; }
-    .tabs button.on { background: #1f2937; color: #fff; }
-    .tabs .cnt { background: var(--c); color: #fff; border-radius: 99px; padding: 0 7px; font-size: 12px; margin-inline-start: 4px; }
+    .tabs button.on { background: #3E4A1F; color: #fff; box-shadow: inset 0 -3px 0 var(--lime); }
+    .tabs .cnt { background: var(--lime); color: #1f2a12 !important; font-weight: 800; color: #fff; border-radius: 99px; padding: 0 7px; font-size: 12px; margin-inline-start: 4px; }
     .sp { flex: 1; }
-    .top .ghost { background: #1f2937; color: #fff; border: 0; padding: 7px 12px; border-radius: 8px; cursor: pointer; }
+    .top .ghost { background: #3E4A1F; color: #fff; border: 0; padding: 7px 12px; border-radius: 8px; cursor: pointer; }
     main { max-width: 1280px; margin: 0 auto; padding: 20px; }
     .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
     .seg { display: inline-flex; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
@@ -45,11 +45,11 @@
     .panel { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
     .panel h3 { margin: 0 0 12px; font-size: 15px; }
     .days { display: flex; align-items: flex-end; gap: 4px; height: 150px; }
-    .days div { flex: 1; background: var(--c); border-radius: 4px 4px 0 0; min-height: 2px; position: relative; }
+    .days div { flex: 1; background: linear-gradient(#A8C256, #3E4A1F); border-radius: 4px 4px 0 0; min-height: 2px; position: relative; }
     .days div:hover::after { content: attr(data-t); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 3px 6px; border-radius: 6px; white-space: nowrap; font-size: 12px; margin-bottom: 4px; }
     .hb { display: grid; grid-template-columns: 100px 1fr 40px; gap: 8px; align-items: center; margin: 6px 0; font-size: 13px; }
     .hb span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .hb i { display: block; height: 10px; background: #fdba74; border-radius: 4px; }
+    .hb i { display: block; height: 10px; background: var(--lime); border-radius: 4px; }
     .hb b { text-align: end; font-variant-numeric: tabular-nums; }
     .table { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: auto; }
     table { width: 100%; border-collapse: collapse; }
@@ -93,7 +93,7 @@
     .hist.g { background: #dcfce7; color: #166534; } .hist.o { background: #ffedd5; color: #9a3412; } .hist.r { background: #fee2e2; color: #991b1b; } .hist.n { background: #f3f4f6; color: #4b5563; }
     .capi { font-size: 11px; } .capi.ok { color: var(--ok); } .capi.ko { color: var(--bad); }
     td.ck, th.ck { width: 34px; text-align: center; } .ck input { width: 17px; height: 17px; cursor: pointer; }
-    .bulk { position: sticky; top: 64px; z-index: 4; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: #111827; color: #fff; padding: 10px 14px; border-radius: 12px; margin-bottom: 10px; }
+    .bulk { position: sticky; top: 64px; z-index: 4; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: #2C3614; color: #fff; padding: 10px 14px; border-radius: 12px; margin-bottom: 10px; }
     .bulk select { padding: 6px 8px; border-radius: 8px; border: 0; }
     .bulk .btn { background: #fff; color: #111827; padding: 6px 12px; }
     .qhead { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -104,7 +104,7 @@
     .qcard .meta { color: var(--muted); font-size: 13px; }
     .qbtns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
     .qbtns button, .qbtns a { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 11px; cursor: pointer; font-weight: 700; text-decoration: none; color: var(--ink); white-space: nowrap; }
-    .qbtns .call { background: #111827; color: #fff; border-color: #111827; }
+    .qbtns .call { background: #3E4A1F; color: #fff; border-color: #3E4A1F; }
     .qbtns .ok { background: #dcfce7; border-color: #86efac; } .qbtns .no { background: #fef9c3; border-color: #fde047; } .qbtns .later { background: #e0e7ff; border-color: #a5b4fc; } .qbtns .cancel { background: #fee2e2; border-color: #fca5a5; }
     .qsec { font-weight: 800; margin: 18px 0 8px; color: var(--muted); text-transform: uppercase; font-size: 12px; letter-spacing: .4px; }
     @media (max-width: 700px) { .qcard { grid-template-columns: 1fr; } .qbtns { justify-content: flex-start; } }
@@ -156,6 +156,50 @@
       .login input { font-size: 16px; }
       .bar input, .bar select, #nwDlg select, .profit-in input, .set input { font-size: 16px; }
     }
+    /* ---------- Confirmation WhatsApp ---------- */
+    .wabtn { display: inline-flex; align-items: center; gap: 6px; background: var(--wa) !important; border: 1px solid var(--wa) !important; color: #fff !important; border-radius: 10px; padding: 7px 12px; font-weight: 800; text-decoration: none; white-space: nowrap; cursor: pointer; }
+    .wabtn svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
+    .wabtn:hover { filter: brightness(.95); }
+    .qbtns .wabtn { grid-column: span 1; }
+    .act .wabtn { display: inline-flex !important; width: auto !important; height: 32px; padding: 0 10px; }
+    .wasent { font-size: 11px; color: #15803d; font-weight: 700; }
+    #waTpl { width: 100%; min-height: 150px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; font: inherit; line-height: 1.5; }
+    .tabs .short { display: none; }
+    /* ---------- Téléphone : barre d'onglets en bas + commandes en cartes ---------- */
+    @media (max-width: 700px) {
+      .tabs { position: fixed; bottom: 0; left: 0; right: 0; top: auto; order: 0; margin: 0 !important; width: auto !important; z-index: 30; background: #fff; border-top: 1px solid var(--line); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)) !important; display: flex; justify-content: space-around; gap: 2px; box-shadow: 0 -6px 20px rgba(0,0,0,.06); }
+      .tabs button { flex: 1 1 0 !important; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px !important; min-height: 52px; color: #6b7280; font-size: 11px; position: relative; border-radius: 10px; }
+      .tabs button .ico { font-size: 20px; line-height: 1; }
+      .tabs button .full { display: none; }
+      .tabs button .short { display: block; }
+      .tabs button.on { background: #eef3de; color: #2C3614; box-shadow: none; }
+      .tabs .cnt { position: absolute; top: 2px; inset-inline-end: 50%; transform: translateX(22px); margin: 0; font-size: 10px; padding: 0 5px; }
+      main { padding-bottom: calc(90px + env(safe-area-inset-bottom)) !important; }
+      .toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
+      .bulk { top: 56px; }
+      .top { padding-bottom: 8px; }
+      #ordersTable table, #ordersTable tbody, #ordersTable tr, #ordersTable td { display: block; width: 100%; }
+      #ordersTable thead { display: none; }
+      #ordersTable .table, #ordersTable { background: transparent; border: 0; }
+      #ordersTable tr { background: #fff; border: 1px solid var(--line); border-radius: 14px; margin-bottom: 10px; padding: 10px 12px; position: relative; display: grid !important; grid-template-columns: 1fr 1fr; column-gap: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
+      #ordersTable td { grid-column: span 1; }
+      #ordersTable td:nth-child(2), #ordersTable td[data-l="Client"], #ordersTable td[data-l="Statut"], #ordersTable td.nw, #ordersTable td.act { grid-column: 1 / -1; }
+      #ordersTable td[data-l="Source"] { display: none !important; }
+      #ordersTable td:nth-child(2) b { font-size: 13px; color: var(--muted); }
+      #ordersTable td[data-l="Client"] b { font-size: 17px; }
+      #ordersTable td[data-l="Client"]::before, #ordersTable td.nw::before { display: none !important; }
+      #ordersTable td { border: 0; padding: 4px 0; white-space: normal; text-align: start; }
+      #ordersTable td[data-l]::before { content: attr(data-l); display: block; font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .3px; }
+      #ordersTable td.ck { position: absolute; top: 10px; inset-inline-end: 10px; width: auto; }
+      #ordersTable td.num { font-size: 18px; text-align: start; }
+      #ordersTable td.act { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; border-top: 1px dashed var(--line); margin-top: 6px; }
+      #ordersTable td.act .wabtn { flex: 1 1 100%; justify-content: center; height: 46px; font-size: 16px; order: -1; }
+      #ordersTable .st { width: 100%; }
+      #ordersTable .btn-nw { width: 100%; padding: 10px; }
+      .qbtns .wabtn { min-height: 48px; font-size: 15px; justify-content: center; }
+      .qbtns .wabtn span { white-space: nowrap; }
+      .qbtns a[target].wabtn { background: var(--wa); }
+    }
   </style>
 </head>
 <body>
@@ -180,12 +224,12 @@
   <div class="top">
     <b id="shopName">Admin</b>
     <nav class="tabs">
-      <button data-tab="dash" class="on" data-owner="1">📊 Tableau de bord</button>
-      <button data-tab="queue">📞 À appeler <span class="cnt" id="cQ">0</span></button>
-      <button data-tab="orders">🛒 Commandes <span class="cnt" id="cNew">0</span></button>
-      <button data-tab="abandon">⏳ Paniers <span class="cnt" id="cAb">0</span></button>
-      <button data-tab="profit" data-owner="1">💰 Rentabilité</button>
-      <button data-tab="settings" data-owner="1">⚙️ Réglages</button>
+      <button data-tab="dash" class="on" data-owner="1"><span class="ico">📊</span><span class="full">Tableau de bord</span><span class="short">Bord</span></button>
+      <button data-tab="queue"><span class="ico">📞</span><span class="full">À appeler</span><span class="short">Appels</span> <span class="cnt" id="cQ">0</span></button>
+      <button data-tab="orders"><span class="ico">🛒</span><span class="full">Commandes</span><span class="short">Commandes</span> <span class="cnt" id="cNew">0</span></button>
+      <button data-tab="abandon"><span class="ico">⏳</span><span class="full">Paniers</span><span class="short">Paniers</span> <span class="cnt" id="cAb">0</span></button>
+      <button data-tab="profit" data-owner="1"><span class="ico">💰</span><span class="full">Rentabilité</span><span class="short">Profit</span></button>
+      <button data-tab="settings" data-owner="1"><span class="ico">⚙️</span><span class="full">Réglages</span><span class="short">Réglages</span></button>
     </nav>
     <span class="sp"></span>
     <span class="muted" id="lastSync" style="color:#9ca3af"></span>
@@ -259,6 +303,12 @@
           <h3>🔌 Connexions</h3>
           <div id="featList"></div>
         </div>
+      </div>
+      <div class="panel set" style="margin-top:12px">
+        <h3>💬 Message de confirmation WhatsApp</h3>
+        <p class="muted" style="margin:0">Variables : <code>{nom}</code> <code>{id}</code> <code>{produit}</code> <code>{quantite}</code> <code>{total}</code> <code>{ville}</code> <code>{adresse}</code> <code>{boutique}</code>. Enregistré sur cet appareil.</p>
+        <textarea id="waTpl" dir="rtl"></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="waSave">Enregistrer</button><button class="btn light" id="waReset">Message par défaut</button></div>
       </div>
     </section>
 
@@ -474,6 +524,21 @@
     const d = String(phone).replace(/\D/g, "").replace(/^0/, "218").replace(/^00/, "");
     return `https://wa.me/${d}?text=${encodeURIComponent(msg)}`;
   };
+  // ---------- Confirmation WhatsApp ----------
+  const WA_DEFAULT = "السلام عليكم {nom} 🌸\nمعاك {boutique}، وصلتنا طلبيتك رقم {id}:\n📦 {produit} × {quantite}\n💰 المجموع: {total} (الدفع عند الاستلام)\n📍 {ville} - {adresse}\n\nباش نأكدو الطلبية ونبعثوها ليك، ردّي علينا بـ «نعم» ✅";
+  const waTpl = () => localStorage.getItem("wa_tpl") || WA_DEFAULT;
+  const waMsg = (r) => waTpl().replace(/\{(\w+)\}/g, (m, k) => ({ nom: r["Nom"], boutique: S.nom, id: r["ID"], produit: r["Produit"], quantite: r["Quantité"], total: money(num(r["Total"])), ville: r["Ville"], adresse: r["Adresse"] })[k] ?? m);
+  const waSent = (r) => localStorage.getItem("wa_sent_" + r._key);
+  const WA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.6-.2Z"/></svg>';
+  const waBtn = (r, label = "تأكيد واتساب") => `<a class="wabtn" data-wa="${esc(r._key)}" target="_blank" rel="noopener" title="Envoyer le message de confirmation sur WhatsApp" href="${waLink(r["Téléphone"], waMsg(r))}">${WA_ICON}<span>${label}</span></a>`;
+  const waSentTag = (r) => waSent(r) ? `<div class="wasent">✓ واتساب أُرسل ${esc(waSent(r))}</div>` : "";
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-wa]");
+    if (!a) return;
+    const t = new Date();
+    localStorage.setItem("wa_sent_" + a.dataset.wa, t.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }) + " " + t.toTimeString().slice(0, 5));
+    setTimeout(() => { if (typeof render === "function") render(); }, 400);
+  });
   const statusSelect = (list, cur, i) =>
     `<select class="st" data-i="${i}" style="background:${COLORS[cur] || "#fff"}">${list.filter((s) => isOwner() || s !== "Supprimé" || s === cur).map((s) => `<option ${s === cur ? "selected" : ""}>${s}</option>`).join("")}</select>`;
 
@@ -525,23 +590,22 @@
     shown = filtered(data.orders);
     if (!shown.length) return ($("ordersTable").innerHTML = `<div class="empty">Aucune commande pour cette période.</div>`);
     const allOn = shown.length && shown.every((r) => selected.has(r._key));
-    $("ordersTable").innerHTML = `<table><thead><tr><th class="ck"><input type="checkbox" id="ckAll" ${allOn ? "checked" : ""} title="Tout sélectionner"></th><th>ID / Date</th><th>Client</th><th>Ville / Adresse</th><th>Produit</th><th>Total</th><th>Statut</th><th>Source</th><th>Sheet</th><th>النورس</th><th>Actions</th></tr></thead><tbody>` +
+    $("ordersTable").innerHTML = `<table><thead><tr><th class="ck"><input type="checkbox" id="ckAll" ${allOn ? "checked" : ""} title="Tout sélectionner"></th><th>ID / Date</th><th>Client</th><th>Ville / Adresse</th><th>Produit</th><th>Total</th><th>Statut</th><th>Source</th><th>النورس</th><th>Actions</th></tr></thead><tbody>` +
       shown.map((r, i) => `<tr>
         <td class="ck"><input type="checkbox" data-ck="${esc(r._key)}" ${selected.has(r._key) ? "checked" : ""}></td>
         <td><b>${esc(r["ID"])}</b><div class="sub">${esc(r["Date"])}</div></td>
-        <td><b>${esc(r["Nom"])}</b> ${histBadge(r)}<div class="sub" dir="ltr">${esc(r["Téléphone"])} ${r["Doublon"] ? `<span class="dup">doublon</span>` : ""}${r["Suspect"] ? ` <span class="dup" title="Plus de 5 commandes en 1 h depuis cette IP">⚠️ suspect</span>` : ""}${isBl(r) ? ` <span class="dup">⛔ bloqué</span>` : ""}</div>${r["IP"] ? `<div class="ip" dir="ltr">IP ${esc(r["IP"])}</div>` : ""}</td>
-        <td>${esc(r["Ville"])}<div class="sub">${esc(r["Adresse"])}</div></td>
-        <td>${esc(r["Produit"])}<div class="sub">x${esc(r["Quantité"])}</div></td>
-        <td class="num">${money(num(r["Total"]))}</td>
-        <td>${statusSelect(ORDER_ST, r["Statut"], i)}${r["Notes"] ? `<div class="sub">📝 ${esc(r["Notes"])}</div>` : ""}${+r["Tentatives"] ? `<div class="sub">📵 ${r["Tentatives"]} appel(s) sans réponse</div>` : ""}${r["Rappel"] && r["Statut"] === "Reporté" ? `<div class="sub">⏰ ${esc(r["Rappel"])}</div>` : ""}${capiBadge(r)}</td>
-        <td>${esc(r["Source"] || "direct")}<div class="sub">${esc(r["Campagne"])}</div></td>
-        <td><span style="color:${/^OK/.test(r["Sheet"]) ? "var(--ok)" : "var(--bad)"}">${esc(r["Sheet"] || "—")}</span></td>
-        <td class="nw">${r["Nawris"]
+        <td data-l="Client"><b>${esc(r["Nom"])}</b> ${histBadge(r)}<div class="sub" dir="ltr">${esc(r["Téléphone"])} ${r["Doublon"] ? `<span class="dup">doublon</span>` : ""}${r["Suspect"] ? ` <span class="dup" title="Plus de 5 commandes en 1 h depuis cette IP">⚠️ suspect</span>` : ""}${isBl(r) ? ` <span class="dup">⛔ bloqué</span>` : ""}</div>${r["IP"] ? `<div class="ip" dir="ltr">IP ${esc(r["IP"])}</div>` : ""}</td>
+        <td data-l="Ville / Adresse">${esc(r["Ville"])}<div class="sub">${esc(r["Adresse"])}</div></td>
+        <td data-l="Produit">${esc(r["Produit"])}<div class="sub">x${esc(r["Quantité"])}</div></td>
+        <td class="num" data-l="Total">${money(num(r["Total"]))}</td>
+        <td data-l="Statut">${statusSelect(ORDER_ST, r["Statut"], i)}${r["Notes"] ? `<div class="sub">📝 ${esc(r["Notes"])}</div>` : ""}${+r["Tentatives"] ? `<div class="sub">📵 ${r["Tentatives"]} appel(s) sans réponse</div>` : ""}${r["Rappel"] && r["Statut"] === "Reporté" ? `<div class="sub">⏰ ${esc(r["Rappel"])}</div>` : ""}${capiBadge(r)}${waSentTag(r)}</td>
+        <td data-l="Source">${esc(r["Source"] || "direct")}<div class="sub">${esc(r["Campagne"])}</div></td>
+        <td class="nw" data-l="النورس">${r["Nawris"]
           ? `<b>✅ ${esc(r["Nawris"])}</b><div>${esc(r["Nawris statut"] || "مرسلة")}</div><div class="sub">${esc(r["Nawris wilaya"])}</div>${r["Livreur"] ? `<div class="sub" dir="ltr">🛵 ${esc(r["Livreur"])}</div>` : ""}`
           : `<button class="btn-nw" data-nw="${i}">🚚 Envoyer</button>${r._nwErr ? `<div class="e">${esc(r._nwErr)}</div>` : ""}`}</td>
         <td class="act">
           <a href="tel:${esc(r["Téléphone"])}" title="Appeler">📞</a>
-          <a class="wa" target="_blank" rel="noopener" title="WhatsApp" href="${waLink(r["Téléphone"], `مرحباً ${r["Nom"]}، نتواصل معك من ${S.nom} لتأكيد طلبك رقم ${r["ID"]}: ${r["Produit"]} x${r["Quantité"]} بقيمة ${r["Total"]} ${S.devise}. هل نؤكد التوصيل إلى ${r["Ville"]}؟`)}">💬</a>
+          ${waBtn(r)}
           <button data-note="${i}" title="Ajouter une note">📝</button>
           <button data-log="${i}" title="Historique de la commande">🕘</button>
           ${isOwner() ? `<button data-block="${i}" title="${isBl(r) ? "Débloquer ce client" : "Bloquer ce client (IP + téléphone)"}">${isBl(r) ? "✅" : "⛔"}</button>
@@ -691,11 +755,11 @@
       <div>
         <h4>${esc(r["Nom"])} <span dir="ltr" style="font-weight:600">${esc(r["Téléphone"])}</span> ${histBadge(r)}</h4>
         <div class="meta">📍 ${esc(r["Ville"])} — ${esc(r["Adresse"])} · 📦 ${esc(r["Produit"])} x${esc(r["Quantité"])} · <b>${money(num(r["Total"]))}</b></div>
-        <div class="meta">${esc(r["Statut"])}${+r["Tentatives"] ? ` · 📵 ${r["Tentatives"]}/3 sans réponse` : ""}${r["Rappel"] ? ` · ⏰ rappel ${esc(r["Rappel"])}` : ""} · reçue ${esc(r["Date"])}${r["Notes"] ? ` · 📝 ${esc(r["Notes"])}` : ""}</div>
+        <div class="meta">${esc(r["Statut"])}${+r["Tentatives"] ? ` · 📵 ${r["Tentatives"]}/3 sans réponse` : ""}${r["Rappel"] ? ` · ⏰ rappel ${esc(r["Rappel"])}` : ""} · reçue ${esc(r["Date"])}${r["Notes"] ? ` · 📝 ${esc(r["Notes"])}` : ""}</div>${waSentTag(r)}
       </div>
       <div class="qbtns">
         <a class="call" href="tel:${esc(r["Téléphone"])}">📞 Appeler</a>
-        <a href="${waLink(r["Téléphone"], `مرحباً ${r["Nom"]}، نتواصل معك من ${S.nom} لتأكيد طلبك: ${r["Produit"]} x${r["Quantité"]} بقيمة ${r["Total"]} ${S.devise}. هل نؤكد التوصيل إلى ${r["Ville"]}؟`)}" target="_blank" rel="noopener">💬</a>
+        ${waBtn(r, "تأكيد عبر واتساب")}
         <button class="ok" data-q="confirme" data-i="${i}">✅ Confirmé</button>
         <button class="no" data-q="noanswer" data-i="${i}">📵 Pas de réponse</button>
         <button class="later" data-q="reporte" data-i="${i}">⏰ Reporter</button>
@@ -808,10 +872,15 @@
       : `<p class="muted">Aucun compte d'équipe pour l'instant.</p>`;
     const f = (ok, title, okTxt, koTxt, extra = "") => `<div class="feat"><div><b>${title}</b><div class="muted" style="font-size:12px">${ok ? okTxt : koTxt}</div></div><div>${ok ? `<span class="tag-ok">✔ Actif</span>` : `<span class="tag-ko">Non configuré</span>`}${extra}</div></div>`;
     $("featList").innerHTML =
-      f(features.nawris, "🚚 النورس (Nawris)", "Envoi des commandes + statuts chaque heure (Livré / Retour automatiques).", "Ajoutez <code>NAWRIS_KEY</code> et <code>NAWRIS_CLIENT</code> sur Netlify.") +
+      f(features.nawris, "🚚 النورس (Nawris)", "Envoi des commandes + statuts chaque heure (Livré / Retour automatiques).", "Ajoutez <code>NAWRIS_KEY</code> et <code>NAWRIS_CLIENT</code> dans les Propriétés du script (Apps Script).") +
       f(features.capi, "📈 Facebook Conversions API", `« Purchase » envoyé à Facebook quand la commande passe en <b>${esc(features.capiEvent || "Confirmé")}</b>. Le navigateur envoie « Lead ».`, "Ajoutez <code>FB_CAPI_TOKEN</code> (Gestionnaire d'événements › Paramètres › API Conversions › Générer un token).") +
-      f(features.telegram, "🔔 Alertes Telegram", "Un message à chaque nouvelle commande.", "Ajoutez <code>TELEGRAM_TOKEN</code> et <code>TELEGRAM_CHAT_ID</code> sur Netlify.", features.telegram ? ` <button class="btn light" id="tgTest">Tester</button>` : "");
+      f(features.telegram, "🔔 Alertes Telegram", "Un message à chaque nouvelle commande.", "Ajoutez <code>TELEGRAM_TOKEN</code> et <code>TELEGRAM_CHAT_ID</code> dans les Propriétés du script (Apps Script).", features.telegram ? ` <button class="btn light" id="tgTest">Tester</button>` : "");
   }
+  $("waTpl").value = localStorage.getItem("wa_tpl") || "";
+  $("waTpl").placeholder = "";
+  setTimeout(() => { if (!$("waTpl").value) $("waTpl").value = waTpl(); }, 0);
+  $("waSave").onclick = () => { localStorage.setItem("wa_tpl", $("waTpl").value.trim() || WA_DEFAULT); toast("✔ Message WhatsApp enregistré"); render(); };
+  $("waReset").onclick = () => { localStorage.removeItem("wa_tpl"); $("waTpl").value = WA_DEFAULT; toast("Message par défaut remis"); render(); };
   $("tAdd").onclick = async () => {
     if (demo) return toast("Démo : rien n'est enregistré");
     try { const j = await api("POST", { action: "team-add", name: $("tName").value, password: $("tPass").value }); teamList = j.team; $("tName").value = $("tPass").value = ""; renderSettings(); toast("✔ Compte créé. Lien : " + location.href.split("#")[0]); }
