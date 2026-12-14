@@ -161,7 +161,7 @@
     const q = new URLSearchParams({
       type: d.type, id: d.id || "", name: d.nom, phone: d.telephone, city: d.ville, wilaya: d.ville, address: d.adresse,
       product: d.produit, quantity: d.quantite, price: d.total, total: d.total, source: d.source, campaign: d.campagne || "",
-      sid: d.sid || "", ua: navigator.userAgent.slice(0, 300), fbp: d.fbp || "", fbc: d.fbc || "", url: d.url || "",
+      session: d.sid || "", ua: navigator.userAgent.slice(0, 300), fbp: d.fbp || "", fbc: d.fbc || "", url: d.url || "",
     });
     return fetch(URL_ + (URL_.includes("?") ? "&" : "?") + q, { mode: "no-cors" });
   }
