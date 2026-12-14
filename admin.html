@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#3E4A1F" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Arencia" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin — Commandes</title>
+  <script src="config.js"></script>
+  <style>
+    :root { --c: #ff5a1f; --ink: #111827; --muted: #6b7280; --line: #e5e7eb; --bg: #f5f6f8; --ok: #16a34a; --bad: #dc2626; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); font-size: 14px; }
+    button, select, input { font: inherit; }
+    .top { background: var(--ink); color: #fff; padding: 0 20px; height: 56px; display: flex; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 5; }
+    .top b { font-size: 17px; }
+    .tabs { display: flex; gap: 4px; margin-inline-start: 12px; }
+    .tabs button { background: transparent; color: #cbd5e1; border: 0; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .tabs button.on { background: #1f2937; color: #fff; }
+    .tabs .cnt { background: var(--c); color: #fff; border-radius: 99px; padding: 0 7px; font-size: 12px; margin-inline-start: 4px; }
+    .sp { flex: 1; }
+    .top .ghost { background: #1f2937; color: #fff; border: 0; padding: 7px 12px; border-radius: 8px; cursor: pointer; }
+    main { max-width: 1280px; margin: 0 auto; padding: 20px; }
+    .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+    .seg { display: inline-flex; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+    .seg button { border: 0; background: transparent; padding: 6px 12px; border-radius: 7px; cursor: pointer; color: var(--muted); font-weight: 600; }
+    .seg button.on { background: var(--ink); color: #fff; }
+    .bar input, .bar select { padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+    .bar input { min-width: 220px; }
+    .btn { background: var(--ink); color: #fff; border: 0; padding: 8px 14px; border-radius: 10px; cursor: pointer; font-weight: 600; }
+    .btn.light { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .kpi .l { color: var(--muted); font-size: 13px; }
+    .kpi .v { font-size: 26px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .kpi .s { color: var(--muted); font-size: 12px; }
+    .grid2 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .panel { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+    .panel h3 { margin: 0 0 12px; font-size: 15px; }
+    .days { display: flex; align-items: flex-end; gap: 4px; height: 150px; }
+    .days div { flex: 1; background: var(--c); border-radius: 4px 4px 0 0; min-height: 2px; position: relative; }
+    .days div:hover::after { content: attr(data-t); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 3px 6px; border-radius: 6px; white-space: nowrap; font-size: 12px; margin-bottom: 4px; }
+    .hb { display: grid; grid-template-columns: 100px 1fr 40px; gap: 8px; align-items: center; margin: 6px 0; font-size: 13px; }
+    .hb span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hb i { display: block; height: 10px; background: #fdba74; border-radius: 4px; }
+    .hb b { text-align: end; font-variant-numeric: tabular-nums; }
+    .table { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: start; white-space: nowrap; }
+    th { background: #fafafa; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .3px; position: sticky; top: 0; }
+    td.num { text-align: end; font-variant-numeric: tabular-nums; font-weight: 700; }
+    td .sub { color: var(--muted); font-size: 12px; }
+    .st { padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); font-weight: 600; cursor: pointer; }
+    .act a, .act button { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: #fff; text-decoration: none; cursor: pointer; margin-inline-end: 4px; }
+    .act a.wa { background: #25d366; border-color: #25d366; color: #fff; }
+    .dup { color: var(--bad); font-weight: 700; }
+    .empty { padding: 40px; text-align: center; color: var(--muted); }
+    .blk { margin: 0 0 12px; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 10px 14px; font-size: 14px; }
+    .blk summary { cursor: pointer; font-weight: 700; }
+    .blk .it { display: inline-flex; align-items: center; gap: 6px; margin: 6px 6px 0 0; background: #fee2e2; border-radius: 99px; padding: 3px 4px 3px 10px; }
+    .blk .it button { border: 0; background: #fff; border-radius: 99px; cursor: pointer; padding: 1px 7px; }
+    .ip { font-size: 11px; color: var(--muted); }
+    .login { max-width: 460px; margin: 60px auto; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+    .login h1 { margin: 0 0 4px; font-size: 22px; }
+    .login label { display: block; font-weight: 600; margin-top: 14px; }
+    .login input { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; margin-top: 4px; }
+    .login .btn { width: 100%; margin-top: 18px; padding: 12px; }
+    .muted { color: var(--muted); }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 10px; display: none; z-index: 10; }
+    .err { color: var(--bad); margin-top: 10px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } .tabs button { padding: 6px 8px; } .top b { display: none; } }
+    .nw { font-size: 12px; line-height: 1.35; }
+    .nw b { color: var(--ok); }
+    .nw .e { color: var(--bad); }
+    .btn-nw { border: 1px solid #1d4ed8; color: #1d4ed8; background: #eff6ff; border-radius: 8px; padding: 6px 10px; cursor: pointer; font-weight: 700; white-space: nowrap; }
+    dialog#nwDlg { border: 0; border-radius: 14px; padding: 0; width: min(440px, 94vw); box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+    dialog#nwDlg::backdrop { background: rgba(15,23,42,.45); }
+    #nwDlg form { padding: 18px; display: grid; gap: 10px; }
+    #nwDlg h3 { margin: 0; }
+    #nwDlg label { font-size: 13px; font-weight: 700; display: grid; gap: 4px; }
+    #nwDlg select { padding: 9px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+    #nwDlg .sum { background: var(--bg); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+    #nwDlg .row2 { display: flex; gap: 8px; justify-content: flex-end; }
+    .hist { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 99px; margin-top: 3px; }
+    .hist.g { background: #dcfce7; color: #166534; } .hist.o { background: #ffedd5; color: #9a3412; } .hist.r { background: #fee2e2; color: #991b1b; } .hist.n { background: #f3f4f6; color: #4b5563; }
+    .capi { font-size: 11px; } .capi.ok { color: var(--ok); } .capi.ko { color: var(--bad); }
+    td.ck, th.ck { width: 34px; text-align: center; } .ck input { width: 17px; height: 17px; cursor: pointer; }
+    .bulk { position: sticky; top: 64px; z-index: 4; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: #111827; color: #fff; padding: 10px 14px; border-radius: 12px; margin-bottom: 10px; }
+    .bulk select { padding: 6px 8px; border-radius: 8px; border: 0; }
+    .bulk .btn { background: #fff; color: #111827; padding: 6px 12px; }
+    .qhead { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .qhead .kpi { flex: 1; min-width: 150px; }
+    .qcard { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+    .qcard.due { border-color: #f59e0b; box-shadow: 0 0 0 2px #fde68a; }
+    .qcard h4 { margin: 0 0 2px; font-size: 16px; }
+    .qcard .meta { color: var(--muted); font-size: 13px; }
+    .qbtns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .qbtns button, .qbtns a { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 11px; cursor: pointer; font-weight: 700; text-decoration: none; color: var(--ink); white-space: nowrap; }
+    .qbtns .call { background: #111827; color: #fff; border-color: #111827; }
+    .qbtns .ok { background: #dcfce7; border-color: #86efac; } .qbtns .no { background: #fef9c3; border-color: #fde047; } .qbtns .later { background: #e0e7ff; border-color: #a5b4fc; } .qbtns .cancel { background: #fee2e2; border-color: #fca5a5; }
+    .qsec { font-weight: 800; margin: 18px 0 8px; color: var(--muted); text-transform: uppercase; font-size: 12px; letter-spacing: .4px; }
+    @media (max-width: 700px) { .qcard { grid-template-columns: 1fr; } .qbtns { justify-content: flex-start; } }
+    .profit-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; align-items: end; }
+    .profit-in label, .set label { display: grid; gap: 4px; font-size: 13px; font-weight: 700; }
+    .profit-in input, .set input { padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
+    .kpi.pos .v { color: var(--ok); } .kpi.neg .v { color: var(--bad); }
+    .mini td, .mini th { padding: 7px 10px; font-size: 13px; }
+    .set { display: grid; gap: 12px; }
+    .feat { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+    .feat:last-child { border: 0; }
+    .tag-ok { color: var(--ok); font-weight: 800; } .tag-ko { color: var(--bad); font-weight: 800; }
+    code { background: #f3f4f6; padding: 1px 6px; border-radius: 6px; }
+    /* ---------- App installable + téléphone ---------- */
+    .top { padding-top: env(safe-area-inset-top); height: calc(56px + env(safe-area-inset-top)); }
+    .top .inst { background: #3E4A1F; }
+    .iostip { position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 20; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 14px; padding: 14px 40px 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.2); font-size: 14px; line-height: 1.5; }
+    .iostip button { position: absolute; top: 8px; right: 8px; border: 0; background: var(--bg); border-radius: 99px; width: 28px; height: 28px; cursor: pointer; }
+    @media (max-width: 700px) {
+      body { font-size: 15px; }
+      .top { height: auto; flex-wrap: wrap; gap: 6px 8px; padding: calc(8px + env(safe-area-inset-top)) 10px 0; }
+      .top .sp { flex: 1; }
+      #lastSync { display: none; }
+      .top .ghost { padding: 9px 12px; min-height: 40px; }
+      .tabs { order: 10; flex: 0 0 100%; width: 100%; margin: 0 -10px; padding: 4px 10px 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; flex-wrap: nowrap; }
+      .tabs::-webkit-scrollbar { display: none; }
+      .tabs button { flex: 0 0 auto; white-space: nowrap; padding: 9px 12px; min-height: 40px; }
+      main { padding: 12px 10px calc(24px + env(safe-area-inset-bottom)); }
+      .bar { gap: 6px; }
+      .bar input { min-width: 0; flex: 1 1 100%; }
+      .bar select, .bar .btn { flex: 1 1 auto; min-height: 42px; }
+      .seg { width: 100%; overflow-x: auto; }
+      .seg button { flex: 1 0 auto; padding: 9px 10px; }
+      .kpis { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .kpi { padding: 12px; }
+      .kpi .v { font-size: 21px; }
+      .table { -webkit-overflow-scrolling: touch; }
+      .act a, .act button { width: 40px; height: 40px; }
+      .st { padding: 8px; }
+      .bulk { top: 100px; }
+      .qhead .kpi { min-width: calc(50% - 6px); }
+      .qcard { padding: 14px; }
+      .qcard h4 { font-size: 17px; }
+      .qbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .qbtns button, .qbtns a { min-height: 48px; padding: 10px; display: flex; align-items: center; justify-content: center; text-align: center; white-space: normal; font-size: 15px; }
+      .qbtns .call { font-size: 16px; }
+      .qbtns a[target] { background: #25d366; border-color: #25d366; color: #fff; font-size: 16px; }
+      .login { margin: 24px 12px; padding: 20px; }
+      .login input { font-size: 16px; }
+      .bar input, .bar select, #nwDlg select, .profit-in input, .set input { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- CONNEXION -->
+<div id="loginView" class="login" hidden>
+  <h1>🔐 Espace admin</h1>
+  <p class="muted">Propriétaire : mot de passe ADMIN_PASSWORD. Équipe : le mot de passe donné par le propriétaire.</p>
+  <form id="loginForm">
+    <label>Mot de passe
+      <input id="lKey" type="password" autocomplete="current-password" required />
+    </label>
+    <button class="btn">Se connecter</button>
+    <p class="err" id="lErr" hidden></p>
+  </form>
+  <button class="btn light js-install" style="width:100%;margin-top:10px">📲 Installer l'app sur le téléphone</button>
+  <button class="btn light" id="demoBtn" style="width:100%;margin-top:10px">Voir une démo avec des données fictives</button>
+</div>
+
+<!-- APPLICATION -->
+<div id="appView" hidden>
+  <div class="top">
+    <b id="shopName">Admin</b>
+    <nav class="tabs">
+      <button data-tab="dash" class="on" data-owner="1">📊 Tableau de bord</button>
+      <button data-tab="queue">📞 À appeler <span class="cnt" id="cQ">0</span></button>
+      <button data-tab="orders">🛒 Commandes <span class="cnt" id="cNew">0</span></button>
+      <button data-tab="abandon">⏳ Paniers <span class="cnt" id="cAb">0</span></button>
+      <button data-tab="profit" data-owner="1">💰 Rentabilité</button>
+      <button data-tab="settings" data-owner="1">⚙️ Réglages</button>
+    </nav>
+    <span class="sp"></span>
+    <span class="muted" id="lastSync" style="color:#9ca3af"></span>
+    <button class="ghost" id="refreshBtn">↻</button>
+    <span class="muted" id="whoami" style="color:#9ca3af"></span>
+    <button class="ghost inst" id="installBtn">📲 Installer l'app</button>
+    <button class="ghost" id="logoutBtn">Déconnexion</button>
+  </div>
+
+  <main>
+    <div class="bar">
+      <div class="seg" id="period">
+        <button data-p="1">Aujourd'hui</button><button data-p="7" class="on">7 jours</button><button data-p="30">30 jours</button><button data-p="0">Tout</button>
+      </div>
+      <span class="sp"></span>
+      <input id="search" placeholder="🔍 Nom, téléphone, ville, ID…" hidden />
+      <select id="statusFilter" hidden></select>
+      <button class="btn light" id="addBtn" hidden>＋ Commande manuelle</button>
+      <button class="btn light" id="csvBtn" hidden>⬇ Export CSV</button>
+      <button class="btn light" id="nwSyncBtn" hidden title="Récupérer les statuts de livraison depuis Nawris">🚚 Statuts Nawris</button>
+    </div>
+
+    <section id="dash">
+      <div class="kpis" id="kpis"></div>
+      <div class="grid2">
+        <div class="panel"><h3>Commandes par jour</h3><div class="days" id="chartDays"></div></div>
+        <div class="panel"><h3>Top villes</h3><div id="chartCities"></div></div>
+        <div class="panel"><h3>Sources (pub)</h3><div id="chartSources"></div></div>
+      </div>
+      <div class="panel"><h3>Répartition des statuts</h3><div id="chartStatus"></div></div>
+    </section>
+
+    <section id="queue" hidden><div class="qhead" id="qKpis"></div><div id="queueList"></div></section>
+
+    <section id="profit" hidden>
+      <div class="panel" style="margin-bottom:12px">
+        <h3>Vos coûts</h3>
+        <div class="profit-in">
+          <label>Coût d'achat d'une pièce <input type="number" min="0" step="0.5" id="pCout" /></label>
+          <label>Frais Nawris par livraison <input type="number" min="0" step="0.5" id="pLiv" /></label>
+          <label>Frais Nawris par retour <input type="number" min="0" step="0.5" id="pRet" /></label>
+          <button class="btn" id="pSave">Enregistrer</button>
+        </div>
+        <h3 style="margin-top:18px">Dépense pub (Facebook, TikTok…)</h3>
+        <div class="profit-in">
+          <label>Jour <input type="date" id="adDate" /></label>
+          <label>Montant dépensé (en dinars) <input type="number" min="0" step="1" id="adAmt" /></label>
+          <button class="btn" id="adSave">Enregistrer la dépense</button>
+          <span class="muted" style="font-size:12px">Mettez 0 pour effacer un jour.</span>
+        </div>
+      </div>
+      <div class="kpis" id="pKpis"></div>
+      <div class="grid2" style="grid-template-columns:1fr 1fr">
+        <div class="panel"><h3>Taux de livraison par ville</h3><div id="pCities"></div></div>
+        <div class="panel"><h3>Résultats par source pub</h3><div id="pSources"></div></div>
+      </div>
+      <div class="panel"><h3>Par jour</h3><div id="pDays"></div></div>
+    </section>
+
+    <section id="settings" hidden>
+      <div class="grid2" style="grid-template-columns:1fr 1fr">
+        <div class="panel set">
+          <h3>👥 Équipe (confirmatrices)</h3>
+          <p class="muted" style="margin:0">Un compte d'équipe voit : la file d'appels, les commandes, les paniers et l'envoi Nawris. Il ne voit pas : le tableau de bord, la rentabilité, les réglages ; il ne peut ni supprimer ni bloquer.</p>
+          <div id="teamList"></div>
+          <label>Nom <input id="tName" maxlength="40" placeholder="ex : Salma" /></label>
+          <label>Mot de passe (6 caractères min.) <input id="tPass" type="text" autocomplete="off" /></label>
+          <button class="btn" id="tAdd">＋ Ajouter</button>
+        </div>
+        <div class="panel set">
+          <h3>🔌 Connexions</h3>
+          <div id="featList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="orders" hidden><div class="bulk" id="bulkBar" hidden><b id="bulkN"></b>
+      <select id="bulkSt"><option value="">Changer le statut…</option></select>
+      <button class="btn" id="bulkApply">Appliquer</button>
+      <button class="btn" id="bulkNw">🚚 Envoyer à Nawris</button>
+      <button class="btn" id="bulkClear">✕ Désélectionner</button>
+      <span id="bulkMsg"></span></div><details class="blk" id="blkBox"><summary>⛔ Bloqués (<span id="blkCount">0</span>) — IP et téléphones dont les commandes sont ignorées</summary><div id="blkList"></div></details><div class="table" id="ordersTable"></div></section>
+    <section id="abandon" hidden><div class="table" id="abandonTable"></div></section>
+  </main>
+<dialog id="nwDlg"><form method="dialog" id="nwForm">
+  <h3>🚚 Envoyer à النورس</h3>
+  <div class="sum" id="nwSum"></div>
+  <label>Wilaya Nawris (الولاية)<select id="nwGov" required></select></label>
+  <label id="nwAreaL">Zone (المنطقة)<select id="nwArea"></select></label>
+  <div class="err" id="nwErr"></div>
+  <div class="row2"><button type="button" class="btn light" id="nwCancel">Annuler</button><button type="submit" class="btn" id="nwGo">Envoyer</button></div>
+</form></dialog>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const S = window.STORE || { devise: "LYD", whatsapp: "", nom: "Admin", produit: { titre: "" } };
+  const $ = (id) => document.getElementById(id);
+  const API_URL = S.apiUrl || S.sheetUrl;
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const num = (v) => Number(String(v).replace(/[^\d.]/g, "")) || 0;
+  const fmt = (n) => Math.round(n).toLocaleString("fr-FR");
+  const money = (n) => `${fmt(n)} ${S.devise}`;
+  const toast = (m) => { const el = $("toast"); el.textContent = m; el.style.display = "block"; clearTimeout(el._t); el._t = setTimeout(() => (el.style.display = "none"), 2500); };
+
+  const ORDER_ST = ["Nouveau", "Confirmé", "Pas de réponse", "Reporté", "Expédié", "Livré", "Retour", "Annulé", "Supprimé"];
+  const AB_ST = ["Abandonné", "Relancé", "Récupéré", "Pas intéressé"];
+  const COLORS = { "Nouveau": "#dbeafe", "Confirmé": "#dcfce7", "Pas de réponse": "#fef9c3", "Reporté": "#fde68a", "Expédié": "#e0e7ff", "Livré": "#bbf7d0", "Retour": "#fecaca", "Annulé": "#e5e7eb", "Supprimé": "#d1d5db", "Abandonné": "#fee2e2", "Relancé": "#fef9c3", "Récupéré": "#bbf7d0", "Pas intéressé": "#e5e7eb" };
+
+  let cfg = JSON.parse(localStorage.getItem("cod_admin") || "null");
+  let demo = false, data = { orders: [], abandons: [], blocklist: { ips: [], phones: [] } }, tab = "dash", period = 7;
+  let me = { role: "owner", name: "" }, features = {}, settings = { cout: 0, livraison: 0, retour: 0, pub: {} }, teamList = [];
+  const isOwner = () => me.role === "owner";
+  const selected = new Set();
+
+  // ---------- Connexion ----------
+  function showLogin() { $("loginView").hidden = false; $("appView").hidden = true; }
+  function showApp() {
+    $("loginView").hidden = true; $("appView").hidden = false; $("shopName").textContent = S.nom + " — Admin";
+    if (cfg && cfg.role) me = { role: cfg.role, name: cfg.name };
+    applyRole(); load();
+  }
+  function applyRole() {
+    document.querySelectorAll("[data-owner]").forEach((b) => (b.hidden = !isOwner()));
+    $("whoami").textContent = me.role === "agent" ? "👤 " + me.name : "";
+    if (!isOwner() && ["dash", "profit", "settings"].includes(tab)) document.querySelector('.tabs button[data-tab="queue"]').click();
+  }
+
+  $("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    $("lErr").hidden = true;
+    try {
+      const r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "login", password: $("lKey").value }) });
+      const j = await r.json().catch(() => ({ error: "plateforme injoignable (HTTP " + r.status + ")" }));
+      if (!j.ok) throw new Error(j.error || "erreur");
+      cfg = { key: j.token, role: j.role, name: j.name };
+      localStorage.setItem("cod_admin", JSON.stringify(cfg)); demo = false; $("lKey").value = ""; showApp();
+    }
+    catch (err) { $("lErr").textContent = "Connexion impossible : " + err.message; $("lErr").hidden = false; }
+  });
+  $("demoBtn").onclick = () => { demo = true; data = demoData(); showApp(); };
+  $("logoutBtn").onclick = () => {
+    if (cfg && !demo) api("POST", { action: "logout" }).catch(() => {});
+    localStorage.removeItem("cod_admin"); cfg = null; demo = false; me = { role: "owner", name: "" }; showLogin();
+  };
+  $("refreshBtn").onclick = () => load();
+
+  // Les données de la plateforme → format des colonnes affichées
+  const pad = (n) => String(n).padStart(2, "0");
+  const local = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+  const rowOrder = (o) => ({ _key: o.key, "ID": o.id, "Date": local(o.date), "Nom": o.nom, "Téléphone": o.telephone, "Ville": o.ville,
+    "Adresse": o.adresse, "Produit": o.produit, "Quantité": String(o.quantite), "Total": String(o.total), "Devise": o.devise,
+    "Statut": o.statut, "Doublon": o.doublon ? "⚠️ Oui" : "", "Source": o.source, "Campagne": o.campagne, "Notes": o.notes || "", "Sheet": o.sheet || "", "IP": o.ip || "", "Suspect": o.suspect ? "⚠️ Oui" : "",
+    "Nawris": o.nawris?.code || "", "Nawris statut": o.nawris?.status || "", "Nawris wilaya": [o.nawris?.government, o.nawris?.area].filter(Boolean).join(" / "),
+    "Livreur": [o.nawris?.captain, o.nawris?.captainPhone].filter(Boolean).join(" "), _nwErr: o.nawrisError || "",
+    "Tentatives": String(o.tentatives || 0), "Rappel": o.rappel ? local(o.rappel) : "", _rappel: o.rappel || "", _capi: o.capi || null, _log: o.log || [] });
+  const rowAbandon = (a) => ({ _key: a.key, "Date": local(a.date), "Nom": a.nom, "Téléphone": a.telephone, "Ville": a.ville, "Adresse": a.adresse,
+    "Produit": a.produit, "Quantité": String(a.quantite), "Total": String(a.total), "Devise": a.devise, "Statut": a.statut,
+    "Relances": String(a.relances || 0), "Source": a.source, "Campagne": a.campagne, "Dernière activité": local(a.maj) });
+
+  async function api(method, body) {
+    // Serveur = Google Apps Script : tout passe en POST text/plain (pas de pré-vol CORS)
+    const r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ...(method === "GET" ? { action: "list" } : body), token: cfg.key }) });
+    let j; try { j = await r.json(); } catch { throw new Error("plateforme injoignable (HTTP " + r.status + ")"); }
+    if (!j.ok) throw new Error(j.error || "erreur");
+    return j;
+  }
+  async function fetchData() {
+    const j = await api("GET");
+    if (j.me) { me = j.me; if (cfg) { cfg.role = me.role; cfg.name = me.name; } }
+    features = j.features || {};
+    if (j.settings) settings = j.settings;
+    if (j.team) teamList = j.team;
+    applyRole();
+    return (data = { orders: j.orders.map(rowOrder), abandons: j.abandons.map(rowAbandon), blocklist: j.blocklist || { ips: [], phones: [] } });
+  }
+  async function load() {
+    if (!demo) {
+      try { await fetchData(); } catch (e) {
+        if (/incorrect/.test(e.message)) { localStorage.removeItem("cod_admin"); cfg = null; showLogin(); $("lErr").textContent = "Session expirée, reconnectez-vous."; $("lErr").hidden = false; return; }
+        toast("Erreur de synchronisation : " + e.message);
+      }
+    }
+    $("lastSync").textContent = "Synchro " + new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    render();
+  }
+  setInterval(() => { if (!$("appView").hidden && !demo && document.visibilityState === "visible") load(); }, 60000);
+
+  // Écriture dans la plateforme
+  const FIELD = { "Statut": "statut", "Notes": "notes", "Relances": "relances" };
+  function update(kind, r, fields) {
+    if (demo) return Promise.resolve();
+    const f = {}; Object.keys(fields).forEach((k) => (f[FIELD[k]] = fields[k]));
+    return api("POST", { action: "update", kind: kind === "abandon" ? "abandon" : "order", key: r._key, fields: f })
+      .catch((e) => { toast("❌ " + e.message); return new Promise(() => {}); });
+  }
+
+  // ---------- Filtres ----------
+  document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => {
+    tab = b.dataset.tab;
+    document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b));
+    ["dash", "queue", "orders", "abandon", "profit", "settings"].forEach((id) => ($(id).hidden = id !== tab));
+    $("search").hidden = $("statusFilter").hidden = $("csvBtn").hidden = !["orders", "abandon"].includes(tab);
+    $("period").hidden = ["queue", "settings"].includes(tab);
+    $("addBtn").hidden = tab !== "orders";
+    $("nwSyncBtn").hidden = tab !== "orders";
+    $("statusFilter").innerHTML = `<option value="">Tous les statuts</option>` + (tab === "abandon" ? AB_ST : ORDER_ST).filter((s) => isOwner() || s !== "Supprimé").map((s) => `<option>${s}</option>`).join("");
+    render();
+  });
+  $("period").onclick = (e) => {
+    if (!e.target.dataset.p) return;
+    period = +e.target.dataset.p;
+    document.querySelectorAll("#period button").forEach((x) => x.classList.toggle("on", x === e.target));
+    render();
+  };
+  $("search").oninput = $("statusFilter").onchange = () => render();
+
+  const toDate = (s) => new Date(String(s).replace(" ", "T"));
+  function inPeriod(r) {
+    if (!period) return true;
+    const start = new Date(); start.setHours(0, 0, 0, 0); start.setDate(start.getDate() - (period - 1));
+    return toDate(r["Date"]) >= start;
+  }
+  function filtered(list) {
+    const q = $("search").value.trim().toLowerCase(), st = $("statusFilter").value;
+    return list.filter((r) => inPeriod(r) && (st ? r["Statut"] === st : r["Statut"] !== "Supprimé") &&
+      (!q || [r["ID"], r["Nom"], r["Téléphone"], r["Ville"], r["Adresse"]].join(" ").toLowerCase().includes(q)))
+      .sort((a, b) => toDate(b["Date"]) - toDate(a["Date"]));
+  }
+
+  // ---------- Rendu ----------
+  function render() {
+    $("cNew").textContent = data.orders.filter((o) => o["Statut"] === "Nouveau").length;
+    $("cAb").textContent = data.abandons.filter((a) => a["Statut"] === "Abandonné").length;
+    $("cQ").textContent = queueItems().now.length;
+    if (tab === "dash") renderDash();
+    if (tab === "queue") renderQueue();
+    if (tab === "orders") renderOrders();
+    if (tab === "abandon") renderAbandons();
+    if (tab === "profit") renderProfit();
+    if (tab === "settings") renderSettings();
+  }
+
+  function renderDash() {
+    const o = data.orders.filter((x) => inPeriod(x) && x["Statut"] !== "Supprimé"), a = data.abandons.filter(inPeriod);
+    const by = (s) => o.filter((x) => s.includes(x["Statut"]));
+    const confirmed = by(["Confirmé", "Expédié", "Livré", "Retour"]);
+    const treated = o.filter((x) => x["Statut"] !== "Nouveau").length;
+    const delivered = by(["Livré"]), returned = by(["Retour"]);
+    const valid = o.filter((x) => !["Annulé", "Retour"].includes(x["Statut"]));
+    const lost = a.filter((x) => x["Statut"] !== "Récupéré");
+    const recovered = a.filter((x) => x["Statut"] === "Récupéré");
+    const pct = (x, y) => (y ? Math.round((x / y) * 100) + "%" : "—");
+    const k = [
+      ["Commandes", fmt(o.length), `${by(["Nouveau"]).length} à confirmer`],
+      ["CA potentiel", money(valid.reduce((s, x) => s + num(x["Total"]), 0)), "hors annulés / retours"],
+      ["CA encaissé", money(delivered.reduce((s, x) => s + num(x["Total"]), 0)), `${delivered.length} livrées`],
+      ["Taux de confirmation", pct(confirmed.length, treated), "sur les commandes traitées"],
+      ["Taux de livraison", pct(delivered.length, delivered.length + returned.length), `${returned.length} retours`],
+      ["Paniers abandonnés", fmt(lost.length), money(lost.reduce((s, x) => s + num(x["Total"]), 0)) + " à récupérer"],
+      ["Taux de récupération", pct(recovered.length, a.length), `${recovered.length} récupérés`],
+      ["Panier moyen", money(o.length ? o.reduce((s, x) => s + num(x["Total"]), 0) / o.length : 0), ""],
+    ];
+    $("kpis").innerHTML = k.map(([l, v, s]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${esc(s)}</div></div>`).join("");
+
+    // Par jour
+    const n = period || 30, days = [];
+    for (let i = n - 1; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(d.toISOString().slice(0, 10)); }
+    const counts = days.map((d) => data.orders.filter((x) => String(x["Date"]).startsWith(d)).length);
+    const max = Math.max(1, ...counts);
+    $("chartDays").innerHTML = counts.map((c, i) => `<div style="height:${(c / max) * 100}%" data-t="${days[i].slice(5)} : ${c}"></div>`).join("");
+
+    const hbars = (key, list) => {
+      const m = {}; list.forEach((x) => { const v = x[key] || "direct"; m[v] = (m[v] || 0) + 1; });
+      const arr = Object.entries(m).sort((p, q) => q[1] - p[1]).slice(0, 7), mx = Math.max(1, ...arr.map((x) => x[1]));
+      return arr.length ? arr.map(([l, c]) => `<div class="hb"><span title="${esc(l)}">${esc(l)}</span><i style="width:${(c / mx) * 100}%"></i><b>${c}</b></div>`).join("") : `<p class="muted">Aucune donnée</p>`;
+    };
+    $("chartCities").innerHTML = hbars("Ville", o);
+    $("chartSources").innerHTML = hbars("Source", o);
+    $("chartStatus").innerHTML = hbars("Statut", o);
+  }
+
+  const waLink = (phone, msg) => {
+    const d = String(phone).replace(/\D/g, "").replace(/^0/, "218").replace(/^00/, "");
+    return `https://wa.me/${d}?text=${encodeURIComponent(msg)}`;
+  };
+  const statusSelect = (list, cur, i) =>
+    `<select class="st" data-i="${i}" style="background:${COLORS[cur] || "#fff"}">${list.filter((s) => isOwner() || s !== "Supprimé" || s === cur).map((s) => `<option ${s === cur ? "selected" : ""}>${s}</option>`).join("")}</select>`;
+
+  // ---------- Historique client (par téléphone) ----------
+  let histMap = {};
+  function buildHistory() {
+    histMap = {};
+    data.orders.forEach((o) => {
+      if (o["Statut"] === "Supprimé") return;
+      const h = histMap[o["Téléphone"]] || (histMap[o["Téléphone"]] = { n: 0, livre: 0, retour: 0, annule: 0 });
+      h.n++;
+      if (o["Statut"] === "Livré") h.livre++;
+      if (o["Statut"] === "Retour") h.retour++;
+      if (o["Statut"] === "Annulé") h.annule++;
+    });
+  }
+  function histBadge(r) {
+    const h = histMap[r["Téléphone"]] || { n: 1, livre: 0, retour: 0, annule: 0 };
+    const fin = h.livre + h.retour;
+    let cls = "n", label = "Nouveau client";
+    if (isBl(r) || h.retour >= 2 || (fin >= 2 && h.retour / fin >= 0.5)) { cls = "r"; label = "🔴 Risque"; }
+    else if (h.retour >= 1 || h.annule >= 2) { cls = "o"; label = "🟠 À surveiller"; }
+    else if (h.livre >= 1) { cls = "g"; label = "🟢 Client fiable"; }
+    const detail = `${h.n} cmd · ${h.livre} livrée(s) · ${h.retour} retour(s) · ${h.annule} annulée(s)`;
+    return `<span class="hist ${cls}" title="${detail}">${label}${h.n > 1 ? " · " + h.n + " cmd" : ""}</span>`;
+  }
+  const capiBadge = (r) => !features.capi ? "" : r._capi ? (r._capi.ok ? `<div class="capi ok" title="Purchase envoyé à Facebook">FB ✓</div>` : `<div class="capi ko" title="${esc(r._capi.error)}">FB ✗ <button data-capi="${esc(r._key)}" style="border:0;background:none;cursor:pointer;color:inherit;text-decoration:underline">réessayer</button></div>`) : "";
+
+  let shown = [];
+  const BL = () => data.blocklist || { ips: [], phones: [] };
+  const isBl = (r) => BL().phones.some((x) => x.v === r["Téléphone"]) || (r["IP"] && BL().ips.some((x) => x.v === r["IP"]));
+  function renderBlock() {
+    const b = BL(), n = b.ips.length + b.phones.length;
+    $("blkCount").textContent = n;
+    $("blkList").innerHTML = n ? [...b.ips.map((x) => ["ip", x]), ...b.phones.map((x) => ["phone", x])].map(([k, x]) =>
+      `<span class="it" dir="ltr">${k === "ip" ? "IP" : "📞"} ${esc(x.v)}${x.note ? " · " + esc(x.note) : ""} <button data-unbl="${k}" data-v="${esc(x.v)}" title="Débloquer">✕</button></span>`).join("")
+      : `<p class="muted">Personne n'est bloqué. Cliquez ⛔ sur une commande pour bloquer son IP et son téléphone.</p>`;
+  }
+  async function setBlock(action, ip, phone, note) {
+    if (demo) { toast("Démo : rien n'est enregistré"); return; }
+    try { const j = await api("POST", { action, ip, phone, note }); data.blocklist = j.blocklist; renderOrders(); toast(action === "block" ? "⛔ Bloqué" : "✔ Débloqué"); }
+    catch (e) { toast("❌ " + e.message); }
+  }
+  function renderOrders() {
+    renderBlock();
+    buildHistory();
+    $("blkBox").hidden = !isOwner();
+    renderBulk();
+    shown = filtered(data.orders);
+    if (!shown.length) return ($("ordersTable").innerHTML = `<div class="empty">Aucune commande pour cette période.</div>`);
+    const allOn = shown.length && shown.every((r) => selected.has(r._key));
+    $("ordersTable").innerHTML = `<table><thead><tr><th class="ck"><input type="checkbox" id="ckAll" ${allOn ? "checked" : ""} title="Tout sélectionner"></th><th>ID / Date</th><th>Client</th><th>Ville / Adresse</th><th>Produit</th><th>Total</th><th>Statut</th><th>Source</th><th>Sheet</th><th>النورس</th><th>Actions</th></tr></thead><tbody>` +
+      shown.map((r, i) => `<tr>
+        <td class="ck"><input type="checkbox" data-ck="${esc(r._key)}" ${selected.has(r._key) ? "checked" : ""}></td>
+        <td><b>${esc(r["ID"])}</b><div class="sub">${esc(r["Date"])}</div></td>
+        <td><b>${esc(r["Nom"])}</b> ${histBadge(r)}<div class="sub" dir="ltr">${esc(r["Téléphone"])} ${r["Doublon"] ? `<span class="dup">doublon</span>` : ""}${r["Suspect"] ? ` <span class="dup" title="Plus de 5 commandes en 1 h depuis cette IP">⚠️ suspect</span>` : ""}${isBl(r) ? ` <span class="dup">⛔ bloqué</span>` : ""}</div>${r["IP"] ? `<div class="ip" dir="ltr">IP ${esc(r["IP"])}</div>` : ""}</td>
+        <td>${esc(r["Ville"])}<div class="sub">${esc(r["Adresse"])}</div></td>
+        <td>${esc(r["Produit"])}<div class="sub">x${esc(r["Quantité"])}</div></td>
+        <td class="num">${money(num(r["Total"]))}</td>
+        <td>${statusSelect(ORDER_ST, r["Statut"], i)}${r["Notes"] ? `<div class="sub">📝 ${esc(r["Notes"])}</div>` : ""}${+r["Tentatives"] ? `<div class="sub">📵 ${r["Tentatives"]} appel(s) sans réponse</div>` : ""}${r["Rappel"] && r["Statut"] === "Reporté" ? `<div class="sub">⏰ ${esc(r["Rappel"])}</div>` : ""}${capiBadge(r)}</td>
+        <td>${esc(r["Source"] || "direct")}<div class="sub">${esc(r["Campagne"])}</div></td>
+        <td><span style="color:${/^OK/.test(r["Sheet"]) ? "var(--ok)" : "var(--bad)"}">${esc(r["Sheet"] || "—")}</span></td>
+        <td class="nw">${r["Nawris"]
+          ? `<b>✅ ${esc(r["Nawris"])}</b><div>${esc(r["Nawris statut"] || "مرسلة")}</div><div class="sub">${esc(r["Nawris wilaya"])}</div>${r["Livreur"] ? `<div class="sub" dir="ltr">🛵 ${esc(r["Livreur"])}</div>` : ""}`
+          : `<button class="btn-nw" data-nw="${i}">🚚 Envoyer</button>${r._nwErr ? `<div class="e">${esc(r._nwErr)}</div>` : ""}`}</td>
+        <td class="act">
+          <a href="tel:${esc(r["Téléphone"])}" title="Appeler">📞</a>
+          <a class="wa" target="_blank" rel="noopener" title="WhatsApp" href="${waLink(r["Téléphone"], `مرحباً ${r["Nom"]}، نتواصل معك من ${S.nom} لتأكيد طلبك رقم ${r["ID"]}: ${r["Produit"]} x${r["Quantité"]} بقيمة ${r["Total"]} ${S.devise}. هل نؤكد التوصيل إلى ${r["Ville"]}؟`)}">💬</a>
+          <button data-note="${i}" title="Ajouter une note">📝</button>
+          <button data-log="${i}" title="Historique de la commande">🕘</button>
+          ${isOwner() ? `<button data-block="${i}" title="${isBl(r) ? "Débloquer ce client" : "Bloquer ce client (IP + téléphone)"}">${isBl(r) ? "✅" : "⛔"}</button>
+          <button data-del="${i}" title="${r["Statut"] === "Supprimé" ? "Supprimer définitivement" : "Supprimer"}">${r["Statut"] === "Supprimé" ? "❌" : "🗑"}</button>` : ""}
+        </td></tr>`).join("") + `</tbody></table>`;
+  }
+
+  function renderAbandons() {
+    shown = filtered(data.abandons);
+    if (!shown.length) return ($("abandonTable").innerHTML = `<div class="empty">Aucun panier abandonné pour cette période.</div>`);
+    $("abandonTable").innerHTML = `<table><thead><tr><th>Date</th><th>Client</th><th>Ville</th><th>Panier</th><th>Statut</th><th>Relances</th><th>Source</th><th>Relancer</th></tr></thead><tbody>` +
+      shown.map((r, i) => `<tr>
+        <td>${esc(r["Date"])}<div class="sub">vu : ${esc(r["Dernière activité"])}</div></td>
+        <td><b>${esc(r["Nom"] || "—")}</b><div class="sub" dir="ltr">${esc(r["Téléphone"])}</div></td>
+        <td>${esc(r["Ville"] || "—")}<div class="sub">${esc(r["Adresse"])}</div></td>
+        <td>${esc(r["Produit"])} x${esc(r["Quantité"])}<div class="sub">${money(num(r["Total"]))}</div></td>
+        <td>${statusSelect(AB_ST, r["Statut"], i)}</td>
+        <td class="num">${esc(r["Relances"] || 0)}</td>
+        <td>${esc(r["Source"] || "direct")}</td>
+        <td class="act">
+          <a href="tel:${esc(r["Téléphone"])}" title="Appeler">📞</a>
+          <a class="wa" data-relance="${i}" target="_blank" rel="noopener" title="Relancer sur WhatsApp" href="${waLink(r["Téléphone"], `مرحباً ${r["Nom"] || ""}، لاحظنا أنك لم تُكمل طلبك لـ ${r["Produit"]} من ${S.nom}. العرض ما زال متاحاً بسعر ${r["Total"]} ${S.devise} مع الدفع عند الاستلام والتوصيل المجاني. هل نؤكد طلبك؟`)}">💬</a>
+        </td></tr>`).join("") + `</tbody></table>`;
+  }
+
+  // Changement de statut / note / relance
+  document.addEventListener("change", (e) => {
+    if (!e.target.classList.contains("st")) return;
+    const r = shown[e.target.dataset.i], isAb = tab === "abandon";
+    r["Statut"] = e.target.value;
+    e.target.style.background = COLORS[r["Statut"]] || "#fff";
+    update(isAb ? "abandon" : "orders", r, { "Statut": r["Statut"] }).then(() => toast("✔ Statut enregistré"));
+  });
+  document.addEventListener("click", (e) => {
+    const n = e.target.closest("[data-note]"), rl = e.target.closest("[data-relance]");
+    const rs = e.target.closest("[data-resend]"), del = e.target.closest("[data-del]");
+    const bk = e.target.closest("[data-block]"), ub = e.target.closest("[data-unbl]");
+    if (ub) return setBlock("unblock", ub.dataset.unbl === "ip" ? ub.dataset.v : "", ub.dataset.unbl === "phone" ? ub.dataset.v : "");
+    if (bk) {
+      const r = shown[bk.dataset.block];
+      if (isBl(r)) return setBlock("unblock", r["IP"], r["Téléphone"]);
+      if (!confirm("Bloquer " + r["Nom"] + " ?\n\n📞 " + r["Téléphone"] + (r["IP"] ? "\n🌐 IP " + r["IP"] : "") + "\n\nSes prochaines commandes seront ignorées (il ne verra pas qu'il est bloqué). Cette commande passe en « Supprimé ».")) return;
+      setBlock("block", r["IP"], r["Téléphone"], r["Nom"]).then(() => {
+        if (r["Statut"] !== "Supprimé") { r["Statut"] = "Supprimé"; update("orders", r, { "Statut": "Supprimé" }); renderOrders(); }
+      });
+      return;
+    }
+    if (rs) {
+      const r = shown[rs.dataset.resend];
+      if (demo) return toast("Démo : rien n'est envoyé");
+      api("POST", { action: "resend", kind: "order", key: r._key }).then((j) => { r["Sheet"] = j.item.sheet; renderOrders(); toast("Sheet : " + j.item.sheet); }).catch((e) => toast("❌ " + e.message));
+    }
+    if (del) {
+      const r = shown[del.dataset.del];
+      if (r["Statut"] === "Supprimé") {
+        if (!confirm("Supprimer DÉFINITIVEMENT la commande " + r["ID"] + " de " + r["Nom"] + " ? Elle ne pourra pas être récupérée.\nحذف نهائي؟ لا يمكن استرجاعه.")) return;
+        if (demo) { data.orders = data.orders.filter((x) => x !== r); return renderOrders(); }
+        return api("POST", { action: "purge", kind: "order", key: r._key })
+          .then(() => { data.orders = data.orders.filter((x) => x !== r); renderOrders(); toast("✔ Supprimée définitivement"); })
+          .catch((e) => toast("❌ " + e.message));
+      }
+      if (!confirm("Supprimer la commande " + r["ID"] + " de " + r["Nom"] + " ? (elle reste visible avec le filtre « Supprimé »)")) return;
+      r["Statut"] = "Supprimé"; renderOrders();
+      update("orders", r, { "Statut": "Supprimé" }).then(() => toast("✔ Commande supprimée"));
+    }
+    if (n) {
+      const r = shown[n.dataset.note];
+      const v = prompt("Note pour " + r["Nom"], r["Notes"] || "");
+      if (v === null) return;
+      r["Notes"] = v; renderOrders();
+      update("orders", r, { "Notes": v }).then(() => toast("✔ Note enregistrée"));
+    }
+    if (rl) {
+      const r = shown[rl.dataset.relance];
+      r["Relances"] = String(num(r["Relances"]) + 1);
+      if (r["Statut"] === "Abandonné") r["Statut"] = "Relancé";
+      update("abandon", r, { "Statut": r["Statut"], "Relances": r["Relances"] }).catch(() => {});
+      setTimeout(renderAbandons, 300);
+    }
+  });
+
+  // ---------- Sélection + actions groupées ----------
+  function renderBulk() {
+    $("bulkBar").hidden = !selected.size;
+    $("bulkN").textContent = selected.size + " sélectionnée(s)";
+    $("bulkSt").innerHTML = `<option value="">Changer le statut…</option>` + ORDER_ST.filter((s) => isOwner() || s !== "Supprimé").map((s) => `<option>${s}</option>`).join("");
+  }
+  document.addEventListener("change", (e) => {
+    if (e.target.id === "ckAll") { shown.forEach((r) => (e.target.checked ? selected.add(r._key) : selected.delete(r._key))); renderOrders(); }
+    else if (e.target.dataset && e.target.dataset.ck) { e.target.checked ? selected.add(e.target.dataset.ck) : selected.delete(e.target.dataset.ck); renderBulk(); }
+  });
+  $("bulkClear").onclick = () => { selected.clear(); renderOrders(); };
+  async function runBulk(body, label) {
+    if (demo) return toast("Démo : rien n'est enregistré");
+    const keys = [...selected];
+    let ok = 0, ko = 0; const errs = [];
+    $("bulkApply").disabled = $("bulkNw").disabled = true;
+    for (let i = 0; i < keys.length; i += 10) {
+      $("bulkMsg").textContent = `${label}… ${Math.min(i + 10, keys.length)}/${keys.length}`;
+      try {
+        const j = await api("POST", { action: "bulk", keys: keys.slice(i, i + 10), ...body });
+        j.results.forEach((x) => {
+          if (x.ok) { ok++; selected.delete(x.key); } else { ko++; errs.push(x.error); }
+          if (x.item) { const r = data.orders.find((o) => o._key === x.key); if (r) Object.assign(r, rowOrder(x.item)); }
+        });
+      } catch (e) { ko += keys.slice(i, i + 10).length; errs.push(e.message); }
+    }
+    $("bulkApply").disabled = $("bulkNw").disabled = false;
+    $("bulkMsg").textContent = "";
+    render();
+    toast(`✔ ${ok} réussie(s)` + (ko ? ` · ❌ ${ko} échec(s) : ${[...new Set(errs)].slice(0, 2).join(" / ")}` : ""));
+  }
+  $("bulkApply").onclick = () => {
+    const st = $("bulkSt").value;
+    if (!st) return toast("Choisissez un statut");
+    if (!confirm(`Passer ${selected.size} commande(s) en « ${st} » ?`)) return;
+    runBulk({ statut: st }, "Mise à jour");
+  };
+  $("bulkNw").onclick = () => {
+    if (!confirm(`Envoyer ${selected.size} commande(s) à Nawris ?\nLa wilaya et la zone sont choisies automatiquement depuis la ville et l'adresse. Les commandes non reconnues restent sélectionnées : envoyez-les une par une avec 🚚.`)) return;
+    runBulk({ nawris: true }, "Envoi Nawris");
+  };
+
+  // ---------- File d'appels ----------
+  function queueItems() {
+    const soon = Date.now() + 15 * 60000;
+    const live = data.orders.filter((o) => o["Statut"] !== "Supprimé");
+    const nowList = live.filter((o) => o["Statut"] === "Nouveau"
+      || (o["Statut"] === "Pas de réponse" && +o["Tentatives"] < 3)
+      || (o["Statut"] === "Reporté" && (!o._rappel || new Date(o._rappel) <= soon)));
+    const later = live.filter((o) => o["Statut"] === "Reporté" && o._rappel && new Date(o._rappel) > soon);
+    const rank = (o) => (o["Statut"] === "Reporté" ? 0 : o["Statut"] === "Nouveau" ? 1 : 2);
+    nowList.sort((a, b) => rank(a) - rank(b) || toDate(a["Date"]) - toDate(b["Date"]));
+    later.sort((a, b) => new Date(a._rappel) - new Date(b._rappel));
+    return { now: nowList, later, gaveUp: live.filter((o) => o["Statut"] === "Pas de réponse" && +o["Tentatives"] >= 3) };
+  }
+  let qShown = [];
+  function renderQueue() {
+    buildHistory();
+    const q = queueItems();
+    const today = new Date().toISOString().slice(0, 10);
+    const doneToday = data.orders.filter((o) => (o._log || []).some((l) => String(l.at).startsWith(today) && /Confirmé|Annulé/.test(l.what) && (isOwner() || l.by === me.name))).length;
+    $("qKpis").innerHTML = [["À appeler maintenant", q.now.length], ["Rappels plus tard", q.later.length], ["Abandonnées après 3 appels", q.gaveUp.length], [isOwner() ? "Traitées aujourd'hui" : "Mes traitées aujourd'hui", doneToday]]
+      .map(([l, v]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`).join("");
+    qShown = [...q.now, ...q.later];
+    const card = (r, i, due) => `<div class="qcard ${r["Statut"] === "Reporté" && due ? "due" : ""}">
+      <div>
+        <h4>${esc(r["Nom"])} <span dir="ltr" style="font-weight:600">${esc(r["Téléphone"])}</span> ${histBadge(r)}</h4>
+        <div class="meta">📍 ${esc(r["Ville"])} — ${esc(r["Adresse"])} · 📦 ${esc(r["Produit"])} x${esc(r["Quantité"])} · <b>${money(num(r["Total"]))}</b></div>
+        <div class="meta">${esc(r["Statut"])}${+r["Tentatives"] ? ` · 📵 ${r["Tentatives"]}/3 sans réponse` : ""}${r["Rappel"] ? ` · ⏰ rappel ${esc(r["Rappel"])}` : ""} · reçue ${esc(r["Date"])}${r["Notes"] ? ` · 📝 ${esc(r["Notes"])}` : ""}</div>
+      </div>
+      <div class="qbtns">
+        <a class="call" href="tel:${esc(r["Téléphone"])}">📞 Appeler</a>
+        <a href="${waLink(r["Téléphone"], `مرحباً ${r["Nom"]}، نتواصل معك من ${S.nom} لتأكيد طلبك: ${r["Produit"]} x${r["Quantité"]} بقيمة ${r["Total"]} ${S.devise}. هل نؤكد التوصيل إلى ${r["Ville"]}؟`)}" target="_blank" rel="noopener">💬</a>
+        <button class="ok" data-q="confirme" data-i="${i}">✅ Confirmé</button>
+        <button class="no" data-q="noanswer" data-i="${i}">📵 Pas de réponse</button>
+        <button class="later" data-q="reporte" data-i="${i}">⏰ Reporter</button>
+        <button class="cancel" data-q="annule" data-i="${i}">❌ Annulé</button>
+      </div></div>`;
+    $("queueList").innerHTML = (q.now.length ? q.now.map((r, i) => card(r, i, true)).join("") : `<div class="empty">🎉 Personne à appeler pour l'instant.</div>`)
+      + (q.later.length ? `<div class="qsec">⏰ Rappels programmés</div>` + q.later.map((r, i) => card(r, q.now.length + i, false)).join("") : "");
+  }
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-q]");
+    if (!b) return;
+    const r = qShown[b.dataset.i];
+    const body = { action: "call", key: r._key, result: b.dataset.q };
+    if (b.dataset.q === "reporte") {
+      const h = prompt("Rappeler dans combien d'heures ? (ex : 2, ou 24 pour demain)", "2");
+      if (h === null) return;
+      const n = parseFloat(String(h).replace(",", "."));
+      if (!(n > 0)) return toast("Nombre d'heures invalide");
+      body.rappel = new Date(Date.now() + n * 3600e3).toISOString();
+    }
+    if (b.dataset.q === "annule") {
+      const why = prompt("Raison de l'annulation (facultatif)", r["Notes"] || "");
+      if (why === null) return;
+      body.notes = why;
+    }
+    if (demo) return toast("Démo : rien n'est enregistré");
+    b.disabled = true;
+    try {
+      const j = await api("POST", body);
+      Object.assign(r, rowOrder(j.item));
+      render();
+      toast({ confirme: "✅ Confirmée", noanswer: "📵 Noté (" + j.item.tentatives + "/3)", reporte: "⏰ Rappel programmé", annule: "❌ Annulée" }[b.dataset.q]);
+    } catch (err) { toast("❌ " + err.message); b.disabled = false; }
+  });
+
+  // ---------- Historique d'une commande + Facebook ----------
+  document.addEventListener("click", async (e) => {
+    const lg = e.target.closest("[data-log]"), cp = e.target.closest("[data-capi]");
+    if (lg) {
+      const r = shown[lg.dataset.log];
+      const lines = (r._log || []).map((l) => `${local(l.at)} — ${l.by} : ${l.what}`);
+      alert(`Commande ${r["ID"]} — ${r["Nom"]}\n\n` + (lines.length ? lines.join("\n") : "Aucun changement enregistré pour l'instant."));
+    }
+    if (cp) {
+      try { const j = await api("POST", { action: "capi-retry", kind: "order", key: cp.dataset.capi }); const r = data.orders.find((o) => o._key === cp.dataset.capi); if (r) Object.assign(r, rowOrder(j.item)); render(); toast("✔ Envoyé à Facebook"); }
+      catch (err) { toast("❌ " + err.message); }
+    }
+  });
+
+  // ---------- Rentabilité ----------
+  function renderProfit() {
+    $("pCout").value = settings.cout || ""; $("pLiv").value = settings.livraison || ""; $("pRet").value = settings.retour || "";
+    if (!$("adDate").value) $("adDate").value = new Date().toISOString().slice(0, 10);
+    const o = data.orders.filter((x) => inPeriod(x) && x["Statut"] !== "Supprimé");
+    const pubDays = Object.entries(settings.pub || {}).filter(([d]) => inPeriod({ "Date": d + " 12:00:00" }));
+    const ads = pubDays.reduce((s, [, v]) => s + v, 0);
+    const liv = o.filter((x) => x["Statut"] === "Livré"), ret = o.filter((x) => x["Statut"] === "Retour");
+    const conf = o.filter((x) => ["Confirmé", "Expédié", "Livré", "Retour"].includes(x["Statut"]));
+    const ca = liv.reduce((s, x) => s + num(x["Total"]), 0);
+    const pieces = liv.reduce((s, x) => s + (+x["Quantité"] || 1), 0);
+    const cogs = pieces * (settings.cout || 0);
+    const ship = liv.length * (settings.livraison || 0) + ret.length * (settings.retour || 0);
+    const profit = ca - cogs - ship - ads;
+    const pct = (x, y) => (y ? Math.round((x / y) * 100) + "%" : "—");
+    const k = [
+      ["CA encaissé (livrées)", money(ca), `${liv.length} livrées · ${pieces} pièces`],
+      ["Coût des produits", money(cogs), settings.cout ? `${money(settings.cout)} / pièce` : "⚠️ coût d'achat non saisi"],
+      ["Frais de livraison", money(ship), `${liv.length} livr. + ${ret.length} retours`],
+      ["Dépense pub", money(ads), pubDays.length ? `${pubDays.length} jour(s) saisi(s)` : "⚠️ aucune dépense saisie"],
+      ["Bénéfice net", money(profit), ca ? "marge " + pct(profit, ca) : "", profit >= 0 ? "pos" : "neg"],
+      ["Coût par commande (CPA)", o.length && ads ? money(ads / o.length) : "—", `${o.length} commandes`],
+      ["Coût par livraison", liv.length && ads ? money(ads / liv.length) : "—", "pub ÷ commandes livrées"],
+      ["Taux de confirmation", pct(conf.length, o.filter((x) => x["Statut"] !== "Nouveau").length), "Taux de livraison " + pct(liv.length, liv.length + ret.length)],
+    ];
+    $("pKpis").innerHTML = k.map(([l, v, s, c]) => `<div class="kpi ${c || ""}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${esc(s)}</div></div>`).join("");
+    const table = (key) => {
+      const m = {};
+      o.forEach((x) => { const g = x[key] || "direct"; const t = m[g] || (m[g] = { n: 0, liv: 0, ret: 0, ca: 0 }); t.n++; if (x["Statut"] === "Livré") { t.liv++; t.ca += num(x["Total"]); } if (x["Statut"] === "Retour") t.ret++; });
+      const rows = Object.entries(m).sort((a, b) => b[1].n - a[1].n).slice(0, 15);
+      return rows.length ? `<table class="mini"><thead><tr><th>${key}</th><th>Cmd</th><th>Livrées</th><th>Retours</th><th>Taux livr.</th><th>CA</th></tr></thead><tbody>` +
+        rows.map(([g, t]) => `<tr><td>${esc(g)}</td><td>${t.n}</td><td>${t.liv}</td><td>${t.ret}</td><td><b style="color:${t.liv + t.ret && t.liv / (t.liv + t.ret) < .6 ? "var(--bad)" : "var(--ok)"}">${pct(t.liv, t.liv + t.ret)}</b></td><td>${money(t.ca)}</td></tr>`).join("") + `</tbody></table>` : `<p class="muted">Aucune donnée</p>`;
+    };
+    $("pCities").innerHTML = table("Ville");
+    $("pSources").innerHTML = table("Source");
+    const days = {};
+    o.forEach((x) => { const d = x["Date"].slice(0, 10); const t = days[d] || (days[d] = { n: 0, liv: 0, ca: 0 }); t.n++; if (x["Statut"] === "Livré") { t.liv++; t.ca += num(x["Total"]); } });
+    pubDays.forEach(([d]) => (days[d] = days[d] || { n: 0, liv: 0, ca: 0 }));
+    const drows = Object.entries(days).sort((a, b) => (a[0] < b[0] ? 1 : -1));
+    $("pDays").innerHTML = drows.length ? `<table class="mini"><thead><tr><th>Jour</th><th>Commandes</th><th>Pub</th><th>CPA</th><th>Livrées</th><th>CA livré</th></tr></thead><tbody>` +
+      drows.map(([d, t]) => { const p = (settings.pub || {})[d] || 0; return `<tr><td>${d}</td><td>${t.n}</td><td>${p ? money(p) : "—"}</td><td>${p && t.n ? money(p / t.n) : "—"}</td><td>${t.liv}</td><td>${money(t.ca)}</td></tr>`; }).join("") + `</tbody></table>` : `<p class="muted">Aucune donnée</p>`;
+  }
+  $("pSave").onclick = async () => {
+    if (demo) { Object.assign(settings, { cout: +$("pCout").value || 0, livraison: +$("pLiv").value || 0, retour: +$("pRet").value || 0 }); return renderProfit(); }
+    try { const j = await api("POST", { action: "settings-save", cout: $("pCout").value, livraison: $("pLiv").value, retour: $("pRet").value }); settings = j.settings; renderProfit(); toast("✔ Coûts enregistrés"); }
+    catch (e) { toast("❌ " + e.message); }
+  };
+  $("adSave").onclick = async () => {
+    const date = $("adDate").value, amount = $("adAmt").value;
+    if (!date) return toast("Choisissez le jour");
+    if (demo) { settings.pub = settings.pub || {}; settings.pub[date] = +amount || 0; return renderProfit(); }
+    try { const j = await api("POST", { action: "pub-save", date, amount }); settings = j.settings; $("adAmt").value = ""; renderProfit(); toast("✔ Dépense enregistrée"); }
+    catch (e) { toast("❌ " + e.message); }
+  };
+
+  // ---------- Réglages ----------
+  function renderSettings() {
+    $("teamList").innerHTML = teamList.length ? `<table class="mini"><thead><tr><th>Nom</th><th>Statut</th><th></th></tr></thead><tbody>` +
+      teamList.map((a) => `<tr><td><b>${esc(a.name)}</b></td><td>${a.active ? `<span class="tag-ok">Actif</span>` : `<span class="tag-ko">Désactivé</span>`}</td>
+        <td><button class="btn light" data-tt="${esc(a.id)}">${a.active ? "Désactiver" : "Activer"}</button> <button class="btn light" data-tr="${esc(a.id)}">🗑</button></td></tr>`).join("") + `</tbody></table>`
+      : `<p class="muted">Aucun compte d'équipe pour l'instant.</p>`;
+    const f = (ok, title, okTxt, koTxt, extra = "") => `<div class="feat"><div><b>${title}</b><div class="muted" style="font-size:12px">${ok ? okTxt : koTxt}</div></div><div>${ok ? `<span class="tag-ok">✔ Actif</span>` : `<span class="tag-ko">Non configuré</span>`}${extra}</div></div>`;
+    $("featList").innerHTML =
+      f(features.nawris, "🚚 النورس (Nawris)", "Envoi des commandes + statuts chaque heure (Livré / Retour automatiques).", "Ajoutez <code>NAWRIS_KEY</code> et <code>NAWRIS_CLIENT</code> sur Netlify.") +
+      f(features.capi, "📈 Facebook Conversions API", `« Purchase » envoyé à Facebook quand la commande passe en <b>${esc(features.capiEvent || "Confirmé")}</b>. Le navigateur envoie « Lead ».`, "Ajoutez <code>FB_CAPI_TOKEN</code> (Gestionnaire d'événements › Paramètres › API Conversions › Générer un token).") +
+      f(features.telegram, "🔔 Alertes Telegram", "Un message à chaque nouvelle commande.", "Ajoutez <code>TELEGRAM_TOKEN</code> et <code>TELEGRAM_CHAT_ID</code> sur Netlify.", features.telegram ? ` <button class="btn light" id="tgTest">Tester</button>` : "");
+  }
+  $("tAdd").onclick = async () => {
+    if (demo) return toast("Démo : rien n'est enregistré");
+    try { const j = await api("POST", { action: "team-add", name: $("tName").value, password: $("tPass").value }); teamList = j.team; $("tName").value = $("tPass").value = ""; renderSettings(); toast("✔ Compte créé. Lien : " + location.href.split("#")[0]); }
+    catch (e) { toast("❌ " + e.message); }
+  };
+  document.addEventListener("click", async (e) => {
+    const tt = e.target.closest("[data-tt]"), tr = e.target.closest("[data-tr]");
+    if (e.target.id === "tgTest") {
+      try { await api("POST", { action: "telegram-test" }); toast("✔ Message de test envoyé sur Telegram"); } catch (err) { toast("❌ " + err.message); }
+    }
+    if (!tt && !tr) return;
+    if (demo) return toast("Démo : rien n'est enregistré");
+    if (tr && !confirm("Supprimer ce compte ? La personne ne pourra plus se connecter.")) return;
+    try { const j = await api("POST", { action: tt ? "team-toggle" : "team-remove", id: tt ? tt.dataset.tt : tr.dataset.tr }); teamList = j.team; renderSettings(); }
+    catch (err) { toast("❌ " + err.message); }
+  });
+
+  // ---------- Livraison Nawris ----------
+  let nwRef = null, nwRow = null;
+  function nwAreas(gov) {
+    const g = nwRef.govs.find((x) => x.name === gov);
+    const list = nwRef.areas.filter((a) => a.government === gov);
+    $("nwAreaL").hidden = !(g && g.req);
+    $("nwArea").innerHTML = `<option value="">— choisir —</option>` + list.map((a) => `<option>${esc(a.name)}</option>`).join("");
+  }
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-nw]");
+    if (!b) return;
+    if (demo) return toast("Démo : rien n'est envoyé");
+    nwRow = shown[b.dataset.nw];
+    if (nwRow["Statut"] !== "Confirmé" && !confirm("Cette commande n'est pas « Confirmé ». L'envoyer quand même à Nawris ?")) return;
+    b.disabled = true; b.textContent = "…";
+    try {
+      const j = await api("POST", { action: "nawris-prepare", key: nwRow._key });
+      nwRef = j;
+      $("nwGov").innerHTML = `<option value="">— choisir —</option>` + j.govs.map((g) => `<option>${esc(g.name)}</option>`).join("");
+      $("nwGov").value = j.guess.government || "";
+      nwAreas($("nwGov").value);
+      $("nwArea").value = j.guess.area || "";
+      $("nwSum").innerHTML = `<b>${esc(nwRow["Nom"])}</b> — <span dir="ltr">${esc(nwRow["Téléphone"])}</span><br>📍 ${esc(nwRow["Ville"])}, ${esc(nwRow["Adresse"])}<br>📦 ${esc(nwRow["Produit"])} x${esc(nwRow["Quantité"])} — <b>${money(num(nwRow["Total"]))}</b> à encaisser (livraison payée par la boutique)`;
+      $("nwErr").textContent = j.guess.government ? "" : "Ville non reconnue : choisissez la wilaya.";
+      $("nwDlg").showModal();
+    } catch (err) { toast("❌ " + err.message); }
+    finally { b.disabled = false; b.textContent = "🚚 Envoyer"; }
+  });
+  $("nwGov").onchange = () => nwAreas($("nwGov").value);
+  $("nwCancel").onclick = () => $("nwDlg").close();
+  $("nwForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const gov = $("nwGov").value, area = $("nwArea").value;
+    if (!gov) return ($("nwErr").textContent = "Choisissez la wilaya.");
+    if (!$("nwAreaL").hidden && !area) return ($("nwErr").textContent = "Cette wilaya demande une zone.");
+    $("nwGo").disabled = true; $("nwGo").textContent = "Envoi…";
+    try {
+      const j = await api("POST", { action: "nawris-send", key: nwRow._key, government: gov, area });
+      Object.assign(nwRow, rowOrder(j.item));
+      $("nwDlg").close(); renderOrders(); toast("✅ Envoyée à Nawris — code " + j.item.nawris.code);
+    } catch (err) { $("nwErr").textContent = "❌ " + err.message; load(); }
+    finally { $("nwGo").disabled = false; $("nwGo").textContent = "Envoyer"; }
+  };
+  $("nwSyncBtn").onclick = async () => {
+    if (demo) return toast("Démo : rien n'est envoyé");
+    $("nwSyncBtn").disabled = true;
+    try { const j = await api("POST", { action: "nawris-sync" }); toast("🚚 " + j.updated + " statut(s) mis à jour"); await load(); }
+    catch (err) { toast("❌ " + err.message); }
+    finally { $("nwSyncBtn").disabled = false; }
+  };
+
+  // Commande manuelle (téléphone, WhatsApp, Messenger…)
+  $("addBtn").onclick = async () => {
+    const nom = prompt("Nom du client"); if (!nom) return;
+    const telephone = prompt("Téléphone"); if (!telephone) return;
+    const ville = prompt("Ville"); if (!ville) return;
+    const adresse = prompt("Adresse") || "";
+    const quantite = parseInt(prompt("Quantité (" + (S.offres || []).map((o) => o.qte + " = " + o.prix).join(" / ") + ")", "1"), 10) || 1;
+    const offre = (S.offres || []).find((o) => o.qte === quantite);
+    const total = Number(prompt("Total (" + S.devise + ")", offre ? offre.prix : "")) || 0;
+    if (demo) return toast("Démo : rien n'est enregistré");
+    try {
+      const j = await api("POST", { action: "add", order: { nom, telephone, ville, adresse, quantite, total, produit: S.produit.titre, devise: S.deviseISO } });
+      data.orders.push(rowOrder(j.order)); render(); toast("✔ Commande " + j.order.id + " ajoutée");
+    } catch (e) { toast("❌ " + e.message); }
+  };
+
+  // Export CSV (lisible par Excel)
+  $("csvBtn").onclick = () => {
+    const list = filtered(tab === "abandon" ? data.abandons : data.orders);
+    if (!list.length) return toast("Rien à exporter");
+    const cols = Object.keys(list[0]).filter((c) => !c.startsWith("_"));
+    const csv = [cols, ...list.map((r) => cols.map((c) => r[c]))].map((row) => row.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";")).join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
+    a.download = `${tab === "abandon" ? "paniers-abandonnes" : "commandes"}-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+  };
+
+  // ---------- Démo ----------
+  function demoData() {
+    const names = ["محمد علي", "سارة الهادي", "أحمد سالم", "فاطمة عمر", "خالد مفتاح", "مريم يوسف", "علي الطاهر", "نور الدين", "هدى صالح", "عمر بشير"];
+    const cities = ["طرابلس", "بنغازي", "مصراتة", "الزاوية", "سبها", "البيضاء", "زليتن"];
+    const srcs = ["facebook", "facebook", "tiktok", "direct", "instagram"];
+    const sts = ["Nouveau", "Nouveau", "Confirmé", "Expédié", "Livré", "Livré", "Livré", "Retour", "Annulé", "Pas de réponse"];
+    const offers = [[1, 149], [2, 269], [2, 269], [3, 369]];
+    const pad = (n) => String(n).padStart(2, "0");
+    const dt = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
+    const orders = [], abandons = [];
+    for (let i = 0; i < 64; i++) {
+      const d = new Date(Date.now() - Math.random() * 20 * 864e5), [q, p] = offers[i % 4];
+      orders.push({ _key: "d" + i, "Sheet": i % 9 ? "OK" : "Erreur", "ID": "LY-" + (100000 + i * 7919).toString(36).toUpperCase(), "Date": dt(d), "Nom": names[i % 10], "Téléphone": "09" + (1 + (i % 5)) + String(1000000 + i * 1373).slice(-7),
+        "Ville": cities[(i * 3) % 7], "Adresse": "حي الأندلس، شارع " + (i + 1), "Produit": S.produit.titre, "Quantité": String(q), "Total": String(p), "Devise": "LYD",
+        "Statut": d > Date.now() - 864e5 ? "Nouveau" : sts[i % 10], "Doublon": i % 23 === 0 ? "⚠️ Oui" : "", "Source": srcs[i % 5], "Campagne": i % 5 < 2 ? "promo-montre" : "", "Notes": "",
+        "Tentatives": String(i % 3), "Rappel": "", _rappel: "", _log: [] });
+    }
+    for (let i = 0; i < 22; i++) {
+      const d = new Date(Date.now() - Math.random() * 15 * 864e5), [q, p] = offers[(i + 1) % 4];
+      abandons.push({ _key: "a" + i, "Date": dt(d), "Nom": i % 4 ? names[(i + 3) % 10] : "", "Téléphone": "092" + String(2000000 + i * 4111).slice(-7), "Ville": i % 3 ? cities[i % 7] : "", "Adresse": "",
+        "Produit": S.produit.titre, "Quantité": String(q), "Total": String(p), "Devise": "LYD", "Statut": ["Abandonné", "Abandonné", "Relancé", "Récupéré"][i % 4],
+        "Relances": String(i % 4 === 2 ? 1 : 0), "Source": srcs[i % 5], "Campagne": "", "Dernière activité": dt(d) });
+    }
+    settings = { cout: 45, livraison: 15, retour: 10, pub: {} };
+    for (let i = 0; i < 20; i++) settings.pub[new Date(Date.now() - i * 864e5).toISOString().slice(0, 10)] = 60 + (i * 37) % 90;
+    features = { nawris: false, capi: false, telegram: false };
+    return { orders, abandons, blocklist: { ips: [], phones: [] } };
+  }
+
+  cfg ? showApp() : showLogin();
+})();
+
+// ---------- App installable (PWA) ----------
+(function () {
+  const btns = [document.getElementById("installBtn"), ...document.querySelectorAll(".js-install")].filter(Boolean);
+  const show = (v) => btns.forEach((b) => (b.hidden = !v));
+  const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch((e) => console.warn("SW", e)));
+  }
+  if (standalone) { show(false); return; }
+  let deferred = null;
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; });
+  window.addEventListener("appinstalled", () => { deferred = null; show(false); });
+  const isBrave = !!navigator.brave, isSamsung = /SamsungBrowser/i.test(navigator.userAgent), isIOSnotSafari = isIOS && /CriOS|FxiOS|EdgiOS/i.test(navigator.userAgent);
+  btns.forEach((b) => (b.onclick = async () => {
+    if (deferred) { deferred.prompt(); const r = await deferred.userChoice.catch(() => ({})); deferred = null; if (r.outcome === "accepted") show(false); return; }
+    if (document.querySelector(".iostip")) return;
+    const tip = document.createElement("div");
+    tip.className = "iostip";
+    const msg = isIOSnotSafari ? "Sur iPhone, l'installation marche seulement dans <b>Safari</b> : copiez ce lien, ouvrez-le dans Safari, puis <b>Partager ⬆️</b> → <b>« Sur l'écran d'accueil »</b>."
+      : isIOS ? "Touchez <b>Partager</b> (carré avec flèche ⬆️) en bas de Safari, puis <b>« Sur l'écran d'accueil »</b> → <b>Ajouter</b>."
+      : isSamsung ? "Menu <b>☰</b> en bas → <b>Ajouter page à</b> → <b>Écran d'accueil</b>."
+      : isBrave ? "Menu <b>⋮</b> → <b>« Installer l'application »</b> ou <b>« Ajouter à l'écran d'accueil »</b>."
+      : "Menu <b>⋮</b> du navigateur → <b>« Installer l'application »</b> ou <b>« Ajouter à l'écran d'accueil »</b>. (Si rien n'apparaît, ouvrez ce lien dans <b>Chrome</b>.)";
+    tip.innerHTML = "📲 <b>Installer l'app :</b> " + msg + "<button aria-label=\"Fermer\">✕</button>";
+    tip.querySelector("button").onclick = () => tip.remove();
+    document.body.appendChild(tip);
+  }));
+})();
+</script>
+</body>
+</html>

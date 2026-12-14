@@ -156,12 +156,14 @@
 
   // Copie vers la Google Sheet en GET (format compatible avec votre ancien Apps Script)
   function sheetGet(d) {
-    if (!S.sheetUrl) return Promise.reject(new Error("sheetUrl vide"));
+    const URL_ = S.apiUrl && !S.apiUrl.startsWith("__") ? S.apiUrl : S.sheetUrl;
+    if (!URL_) return Promise.reject(new Error("sheetUrl vide"));
     const q = new URLSearchParams({
       type: d.type, id: d.id || "", name: d.nom, phone: d.telephone, city: d.ville, wilaya: d.ville, address: d.adresse,
       product: d.produit, quantity: d.quantite, price: d.total, total: d.total, source: d.source, campaign: d.campagne || "",
+      sid: d.sid || "", ua: navigator.userAgent.slice(0, 300), fbp: d.fbp || "", fbc: d.fbc || "", url: d.url || "",
     });
-    return fetch(S.sheetUrl + (S.sheetUrl.includes("?") ? "&" : "?") + q, { mode: "no-cors" });
+    return fetch(URL_ + (URL_.includes("?") ? "&" : "?") + q, { mode: "no-cors" });
   }
 
   async function postPlatform(data) {
@@ -182,7 +184,7 @@
   })();
 
   async function send(data, beacon) {
-    if (S.backend === "sheet") return data.type === "order" ? sheetGet(data) : undefined;
+    if (S.backend === "sheet") return sheetGet(data); // commandes ET paniers abandonnés → plateforme Apps Script
     if (beacon && navigator.sendBeacon) {
       navigator.sendBeacon("/api/order", new Blob([JSON.stringify(data)], { type: "application/json" }));
       return;
@@ -251,7 +253,7 @@
       const res = (await send(data)) || {};
       // Pixel côté serveur actif → « Purchase » partira à la confirmation ; ici on envoie « Lead »
       if (window.fbq) {
-        if (res.capi) fbq("track", "Lead", { value: current.prix, currency: S.deviseISO }, { eventID: "lead-" + data.id });
+        if (res.capi || S.capiServeur) fbq("track", "Lead", { value: current.prix, currency: S.deviseISO }, { eventID: "lead-" + data.id });
         else fbq("track", "Purchase", { value: current.prix, currency: S.deviseISO }, { eventID: "purchase-" + data.id });
       }
       if (window.ttq) ttq.track("CompletePayment", { value: current.prix, currency: S.deviseISO });

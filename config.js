@@ -16,6 +16,9 @@ window.STORE = {
                   puis copiée dans la Google Sheet en sauvegarde. Rien ne se perd, même depuis Facebook.
      "sheet"    : directement vers la Google Sheet (sans plateforme). */
   backend: "sheet",
+  /* Serveur de la plateforme (Google Apps Script) : commandes, admin, Nawris, Telegram, Facebook */
+  apiUrl: "https://script.google.com/macros/s/AKfycbwFZrhEPfYsDLasXRNNAglHEU0nX8OuB2MAOExKISYqiXg7H3dGrZJO9wpabEy9hqa0/exec",
+  capiServeur: true, // « Purchase » envoyé par le serveur à la confirmation → le navigateur envoie « Lead »
   paniersAbandonnes: true,
 
   /* URL /exec de votre Google Apps Script. Utilisée seulement en secours si la plateforme ne répond pas.
