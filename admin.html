@@ -1194,7 +1194,7 @@
           <ol style="line-height:1.8;margin:0 0 10px;padding-inline-start:18px"><li>ادخل لبوابة النورس ← إعدادات الحساب ← الربط API ← <b>الربط الفوري</b>.</li><li>في <b>رابط الـ API</b> حط الرابط هذا:</li></ol>
           <div style="display:flex;gap:6px"><input id="hookUrl" readonly value="${esc(j.url)}"><button class="btn" id="hookCopy">نسخ</button></div>
           <ol start="3" style="line-height:1.8;margin:10px 0 0;padding-inline-start:18px"><li>في <b>الـ TOKEN</b> اكتب أي كلمة (الحماية موجودة في الرابط).</li><li>اضغط <b>ارسال</b>.</li></ol>
-          <p class="muted" style="margin-top:8px">${j.last ? `✅ آخر إشعار وصل: ${esc(j.last.at.slice(0, 16).replace("T", " "))} — #${esc(j.last.code)} ${esc(j.last.status)}` : "لم يصل أي إشعار بعد."}</p>
+          <p class="muted" style="margin-top:8px">${j.last ? `✅ آخر إشعار وصل: ${esc(new Date(j.last.at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }))} — #${esc(j.last.code)} ${esc(j.last.status)}` : "لم يصل أي إشعار بعد."}</p>
           <button class="btn light" id="hookRegen">تغيير الرابط</button></div>`;
       }
     } catch (err) { $("nwPanel").innerHTML = `<div class="hookbox err">❌ ${esc(err.message)}</div>`; }
