@@ -1,7 +1,7 @@
 {
-  "name": "Arencia Admin",
-  "short_name": "Arencia",
-  "description": "Gestion des commandes Arencia",
+  "name": "Auraly Admin",
+  "short_name": "Auraly",
+  "description": "Gestion des commandes Auraly",
   "id": "admin.html",
   "start_url": "admin.html",
   "scope": "./",

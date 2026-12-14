@@ -2,13 +2,13 @@
    CONFIGURATION DE LA BOUTIQUE — modifiez uniquement ce fichier
    ========================================================= */
 window.STORE = {
-  nom: "Arencia",
+  nom: "Auraly",
   langue: "ar",                 // "ar" (arabe, de droite à gauche) ou "fr"
   devise: "د.ل",                // symbole affiché (ou "LD")
   deviseISO: "LYD",             // code ISO pour les pixels Facebook / TikTok
   whatsapp: "218935824129",              // votre WhatsApp, format international sans + (ex: "218912345678"). Vide = bouton masqué
-  couleur: "#3E4A1F",           // couleur principale (vert olive Arencia)
-  marque: "أرينسيا • ARENCIA",   // petite ligne au-dessus du titre
+  couleur: "#3E4A1F",           // couleur principale (vert olive Auraly)
+  marque: "أورالي • AURALY",   // petite ligne au-dessus du titre
   bandeau: ["🚚 الدفع عند الاستلام", "⏱ التوصيل 24-48 ساعة"], // bande en haut
 
   /* ---------- Où vont les commandes ----------
@@ -28,7 +28,7 @@ window.STORE = {
   villeLibre: false, // false = liste déroulante (évite les villes mal écrites, qui bloquent l'envoi vers Nawris)
 
   produit: {
-    titre: "سحر التبييض وبوستر الإشراقة من أرينسيا",
+    titre: "سحر التبييض وبوستر الإشراقة من أورالي",
     sousTitre: "فيتامين C + جلوتاثيون في تركيبة كورية مركّزة، لإشراقة طبيعية وبشرة موحّدة اللون ومرطبة بعمق.",
     prixBarre: 240,
     video: "video.mp4",   // affichée en haut (laisser vide = photos)
