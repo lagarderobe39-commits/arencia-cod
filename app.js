@@ -113,20 +113,6 @@
   }
   $("offers").addEventListener("change", (e) => select(e.target.value));
 
-  // ---------- Urgence ----------
-  let deadline = +sessionStorage.getItem("cod_deadline");
-  if (!deadline || deadline < Date.now()) {
-    deadline = Date.now() + S.compteARebours * 60000;
-    sessionStorage.setItem("cod_deadline", deadline);
-  }
-  const tick = () => {
-    const s = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
-    $("timer").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
-  };
-  tick(); setInterval(tick, 1000);
-  $("stock").textContent = S.stockRestant;
-  $("stockBar").style.width = Math.min(100, S.stockRestant * 3) + "%";
-
   if (S.whatsapp) $("waBtn").href = `https://wa.me/${S.whatsapp}?text=${encodeURIComponent(t("waHello") + P.titre)}`;
   else $("waBtn").hidden = true;
   new IntersectionObserver(([e]) => $("stickyCta").classList.toggle("hide", e.isIntersecting)).observe(form);

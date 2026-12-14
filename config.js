@@ -9,7 +9,7 @@ window.STORE = {
   whatsapp: "218935824129",              // votre WhatsApp, format international sans + (ex: "218912345678"). Vide = bouton masqué
   couleur: "#3E4A1F",           // couleur principale (vert olive Arencia)
   marque: "أرينسيا • ARENCIA",   // petite ligne au-dessus du titre
-  bandeau: ["🚚 الدفع عند الاستلام", "⏱ التوصيل 24-48 ساعة", "✨ الكمية محدودة"], // bande en haut
+  bandeau: ["🚚 الدفع عند الاستلام", "⏱ التوصيل 24-48 ساعة"], // bande en haut
 
   /* ---------- Où vont les commandes ----------
      "platform" (recommandé) : la commande est enregistrée dans VOTRE plateforme (base de données Netlify),
@@ -25,7 +25,7 @@ window.STORE = {
      (La copie normale vers la Sheet se fait côté serveur : variable SHEET_URL sur Netlify.) */
   sheetUrl: "https://script.google.com/macros/s/AKfycbxCoyNOdY5o9KiGg_DNy8tFJFSN6FbORmF8kMUSELSoAIWt10aqdywQljlBgDlvOPQ/exec",
 
-  villeLibre: true, // true = le client écrit sa ville (avec suggestions) ; false = liste déroulante
+  villeLibre: false, // false = liste déroulante (évite les villes mal écrites, qui bloquent l'envoi vers Nawris)
 
   produit: {
     titre: "سحر التبييض وبوستر الإشراقة من أرينسيا",
