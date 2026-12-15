@@ -17,6 +17,7 @@
     localStorage.setItem("cod_src", JSON.stringify({
       source: qs.get("utm_source") || (qs.get("fbclid") ? "facebook" : "tiktok"),
       campagne: qs.get("utm_campaign") || "",
+      ad: qs.get("utm_content") || "", adset: qs.get("utm_term") || "", placement: qs.get("utm_placement") || qs.get("placement") || "",
     }));
   }
   const src = JSON.parse(localStorage.getItem("cod_src") || '{"source":"direct","campagne":""}');
@@ -132,7 +133,7 @@
       nom: (d.nom || "").trim(), telephone: normPhone(d.telephone) || (d.telephone || "").trim(),
       ville: d.ville || "", adresse: (d.adresse || "").trim(),
       produit: P.titre, quantite: current.qte, total: current.prix, devise: S.deviseISO,
-      source: src.source, campagne: src.campagne, page: location.pathname,
+      source: src.source, campagne: src.campagne, ad: src.ad || "", adset: src.adset || "", placement: src.placement || "", page: location.pathname,
       fbp: cookie("_fbp"), fbc: cookie("_fbc") || fbcFromUrl, url: location.href.split("#")[0].slice(0, 300),
     };
   }
@@ -143,7 +144,7 @@
     if (!URL_) return Promise.reject(new Error("sheetUrl vide"));
     const q = new URLSearchParams({
       type: d.type, id: d.id || "", name: d.nom, phone: d.telephone, city: d.ville, wilaya: d.ville, address: d.adresse,
-      product: d.produit, quantity: d.quantite, price: d.total, total: d.total, source: d.source, campaign: d.campagne || "",
+      product: d.produit, quantity: d.quantite, price: d.total, total: d.total, source: d.source, campaign: d.campagne || "", ad: d.ad || "", adset: d.adset || "", placement: d.placement || "",
       session: d.sid || "", ua: navigator.userAgent.slice(0, 300), fbp: d.fbp || "", fbc: d.fbc || "", url: d.url || "",
     });
     return fetch(URL_ + (URL_.includes("?") ? "&" : "?") + q, { mode: "no-cors" });

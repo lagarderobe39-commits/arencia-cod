@@ -598,7 +598,7 @@
   const local = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
   const rowOrder = (o) => ({ _key: o.key, "ID": o.id, "Date": local(o.date), "Nom": o.nom, "Téléphone": o.telephone, "Ville": o.ville,
     "Adresse": o.adresse, "Produit": o.produit, "Quantité": String(o.quantite), "Total": String(o.total), "Devise": o.devise,
-    "Statut": o.statut, "Doublon": o.doublon ? "⚠️ Oui" : "", "Source": o.source, "Campagne": o.campagne, "Notes": o.notes || "", "Sheet": o.sheet || "", "IP": o.ip || "", "Suspect": o.suspect ? "⚠️ Oui" : "",
+    "Statut": o.statut, "Doublon": o.doublon ? "⚠️ Oui" : "", "Source": o.source, "Campagne": o.campagne, "Annonce": o.ad || "", "Ad set": o.adset || "", "Placement": o.placement || "", "Notes": o.notes || "", "Sheet": o.sheet || "", "IP": o.ip || "", "Suspect": o.suspect ? "⚠️ Oui" : "",
     "Nawris": (o.nawris?.renvoi ? "♻️ " : "") + (o.nawris?.code || ""), _renvoi: !!o.nawris?.renvoi, _wa: o.waClick || "", _hold: !o.nawris?.code ? (o.autoHold || "") : "", "Nawris statut": o.nawris?.status || "", "Nawris wilaya": [o.nawris?.government, o.nawris?.area].filter(Boolean).join(" / "),
     "Livreur": [o.nawris?.captain, o.nawris?.captainPhone].filter(Boolean).join(" "), _nwErr: o.nawrisError || "",
     "Tentatives": String(o.tentatives || 0), "Rappel": o.rappel ? local(o.rappel) : "", _rappel: o.rappel || "", _capi: o.capi || null, _log: o.log || [] });
@@ -1241,18 +1241,23 @@
     stock._t = Date.now(); if (tab === "home") draw();
   }
   function renderCamps() {
+    $("pCamps").innerHTML = campTable("Campagne", (x) => x["Campagne"] || "(sans campagne)") +
+      `<h3 style="margin:16px 0 6px">Par placement</h3>` + campTable("Placement", (x) => x["Placement"] || ({ fb: "Facebook", ig: "Instagram", wa: "WhatsApp", msg: "Messenger", an: "Audience Network" }[x["Source"]] || x["Source"] || "—") + (x["Placement"] ? "" : " (source)")) +
+      `<h3 style="margin:16px 0 6px">Par annonce (utm_content)</h3>` + campTable("Annonce", (x) => x["Annonce"] || "(sans annonce)");
+  }
+  function campTable(label, keyOf) {
     const o = data.orders.filter((x) => inPeriod(x) && x["Statut"] !== "Supprimé");
     const g = {};
-    o.forEach((x) => { const k = x["Campagne"] || "(sans campagne)"; (g[k] = g[k] || []).push(x); });
+    o.forEach((x) => { const k = keyOf(x); (g[k] = g[k] || []).push(x); });
     const rows = Object.entries(g).map(([k, L]) => {
       const n = (s) => L.filter((x) => s.includes(x["Statut"])).length;
       const liv = n(["Livré"]), ret = n(["Retour"]), ca = L.filter((x) => x["Statut"] === "Livré").reduce((t, x) => t + num(x["Total"]), 0);
       return { k, total: L.length, conf: n(["Confirmé", "Expédié", "Livré", "Retour"]), liv, ret, rate: liv + ret ? Math.round((liv / (liv + ret)) * 100) : null, ca };
     }).sort((a, b) => b.total - a.total);
-    $("pCamps").innerHTML = !rows.length ? `<div class="empty">Aucune commande sur la période.</div>` :
-      `<table class="rstable"><thead><tr><th>Campagne</th><th>Commandes</th><th>Confirmées</th><th>Livrées</th><th>Retours</th><th>Taux de livraison</th><th>CA livré</th></tr></thead><tbody>` +
+    return !rows.length ? `<div class="empty">Aucune commande sur la période.</div>` :
+      `<table class="rstable"><thead><tr><th>${label}</th><th>Commandes</th><th>Confirmées</th><th>Livrées</th><th>Retours</th><th>Taux de livraison</th><th>CA livré</th></tr></thead><tbody>` +
       rows.map((r) => `<tr><td dir="ltr">${esc(r.k)}</td><td>${r.total}</td><td>${r.conf}</td><td>${r.liv}</td><td>${r.ret}</td><td>${r.rate == null ? "—" : `<span class="pill ${r.rate >= 50 ? "b" : r.rate < 25 ? "r" : ""}">${r.rate}%</span>`}</td><td>${money(r.ca)}</td></tr>`).join("") +
-      `</tbody></table><p class="muted" style="font-size:12px;margin:8px 0 0">Coût par livré : divisez la dépense Meta de la campagne par « Livrées ». Les commandes Lightfunnels (feuille NN) ne sont pas dans la plateforme.</p>`;
+      `</tbody></table>` + (label === "Campagne" ? `<p class="muted" style="font-size:12px;margin:8px 0 0">Coût par livré : divisez la dépense Meta de la campagne par « Livrées ». Les commandes Lightfunnels (feuille NN) ne sont pas dans la plateforme. Placement exact : ajoutez <code>utm_placement={{placement}}</code> dans « Paramètres d'URL » de l'annonce.</p>` : "");
   }
 
   // =================== ACCUEIL ERP (tuiles) ===================
