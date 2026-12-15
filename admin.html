@@ -1282,7 +1282,7 @@
     const r = rs.match;
     $("hRs").innerHTML = [
       tile(r ? r.pairs.length : "…", "طرود تقدر تعاود ترسلها", "♻️", "hot", "tab:resend"),
-      tile(r ? r.counts.company : "…", "راجع في الشركة", "📦", "", "tab:resend"),
+      tile(r ? (r.counts.company == null ? "—" : r.counts.company) : "…", "راجع في الشركة", "📦", "", "tab:resend"),
       tile(r ? r.counts.branch : "…", "راجع في الفرع", "📦", "", "tab:resend"),
       tile(rs.pending ? rs.pending.filter((x) => x.ready).length : "…", "تذاكر جاهزة", "🎫", "", "tab:resend"),
     ].join("");
@@ -1306,7 +1306,7 @@
     const m = rs.match, c = m.counts;
     $("cRs").hidden = !m.pairs.length; $("cRs").textContent = m.pairs.length;
     $("rsCounts").innerHTML = [
-      tile(c.company, "راجع في الشركة", "📦", "soft", ""), tile(c.branch, "راجع في الفرع", "📦", "soft", ""),
+      tile(c.company == null ? "—" : c.company, c.company == null ? "راجع في الشركة (ما كاينش فالـAPI)" : "راجع في الشركة", "📦", "soft", ""), tile(c.branch, "راجع في الفرع", "📦", "soft", ""),
       tile(c.orders, `طلبيات آخر ${m.hours} ساعة`, "🛒", "soft", ""), tile(m.pairs.length, "أزواج جاهزة", "♻️", "hot", ""),
     ].join("");
     if (!m.pairs.length) { $("rsPairs").innerHTML = `<div class="empty">ما كاين حتى زوج: ما لقيناش مرتجع بنفس الولاية والمنتج والكمية.</div>`; }
