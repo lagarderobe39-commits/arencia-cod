@@ -44,9 +44,12 @@
   let vid = null;
   if (P.video) {
     vid = document.createElement("video");
-    Object.assign(vid, { src: P.video, autoplay: true, muted: true, loop: true, playsInline: true, controls: true });
+    Object.assign(vid, { autoplay: true, muted: true, loop: true, playsInline: true, controls: true, preload: "none" });
     vid.setAttribute("playsinline", ""); vid.setAttribute("muted", "");
     if (P.images[0]) vid.poster = P.images[0];
+    // La vidéo se charge après la page : photo + pixel d'abord, vidéo ensuite
+    const startVid = () => { vid.src = P.video; vid.play().catch(() => {}); };
+    if (document.readyState === "complete") startVid(); else window.addEventListener("load", startVid, { once: true });
     main.parentNode.prepend(vid);
     main.parentNode.classList.add("media-video");
     main.hidden = true;
@@ -205,7 +208,9 @@
   select(S.offres.indexOf(current));
 
   // ---------- Pixels ----------
-  if (S.facebookPixel) {
+  if (window.fbq) {
+    fbq("track", "ViewContent"); // pixel + PageView déjà lancés dans <head>
+  } else if (S.facebookPixel) {
     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
     fbq("init", S.facebookPixel); fbq("track", "PageView"); fbq("track", "ViewContent");
   }
