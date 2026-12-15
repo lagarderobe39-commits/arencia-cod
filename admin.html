@@ -487,6 +487,12 @@
         </div>
       </div>
       <div class="panel set" style="margin-top:12px">
+        <h3>🚚 الإرسال التلقائي للنورس</h3>
+        <p class="muted" style="margin:0">كل يوم حوالي <b>10:30</b> و<b>12:30</b> (توقيت ليبيا) تتبعث الطلبيات « Confirmé » اللي مازال ما تبعثوش. الطلبيات ♻️ (معاد إرسالها من مرتجع) ما تتبعثش من الستوك.</p>
+        <div id="asBox" class="muted">…</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="asOn">تشغيل</button><button class="btn light" id="asOff">إيقاف</button><button class="btn light" id="asRun">ابعث دابا</button></div>
+      </div>
+      <div class="panel set" style="margin-top:12px">
         <h3>💬 Message de confirmation WhatsApp</h3>
         <p class="muted" style="margin:0">Variables : <code>{nom}</code> <code>{id}</code> <code>{produit}</code> <code>{quantite}</code> <code>{total}</code> <code>{ville}</code> <code>{adresse}</code> <code>{boutique}</code>. Enregistré sur cet appareil.</p>
         <textarea id="waTpl" dir="rtl"></textarea>
@@ -591,7 +597,7 @@
   const rowOrder = (o) => ({ _key: o.key, "ID": o.id, "Date": local(o.date), "Nom": o.nom, "Téléphone": o.telephone, "Ville": o.ville,
     "Adresse": o.adresse, "Produit": o.produit, "Quantité": String(o.quantite), "Total": String(o.total), "Devise": o.devise,
     "Statut": o.statut, "Doublon": o.doublon ? "⚠️ Oui" : "", "Source": o.source, "Campagne": o.campagne, "Notes": o.notes || "", "Sheet": o.sheet || "", "IP": o.ip || "", "Suspect": o.suspect ? "⚠️ Oui" : "",
-    "Nawris": o.nawris?.code || "", "Nawris statut": o.nawris?.status || "", "Nawris wilaya": [o.nawris?.government, o.nawris?.area].filter(Boolean).join(" / "),
+    "Nawris": (o.nawris?.renvoi ? "♻️ " : "") + (o.nawris?.code || ""), _renvoi: !!o.nawris?.renvoi, _wa: o.waClick || "", "Nawris statut": o.nawris?.status || "", "Nawris wilaya": [o.nawris?.government, o.nawris?.area].filter(Boolean).join(" / "),
     "Livreur": [o.nawris?.captain, o.nawris?.captainPhone].filter(Boolean).join(" "), _nwErr: o.nawrisError || "",
     "Tentatives": String(o.tentatives || 0), "Rappel": o.rappel ? local(o.rappel) : "", _rappel: o.rappel || "", _capi: o.capi || null, _log: o.log || [] });
   const rowAbandon = (a) => ({ _key: a.key, "Date": local(a.date), "Nom": a.nom, "Téléphone": a.telephone, "Ville": a.ville, "Adresse": a.adresse,
@@ -678,7 +684,7 @@
     if (tab === "orders") renderOrders();
     if (tab === "abandon") renderAbandons();
     if (tab === "profit") renderProfit();
-    if (tab === "settings") renderSettings();
+    if (tab === "settings") { renderSettings(); if (isOwner()) asCall({}); }
     if (tab === "nawris") renderNw();
     if (tab === "home") renderHome();
     $("period").hidden = ["home", "resend", "queue", "settings", "nawris"].includes(tab);
@@ -1183,12 +1189,27 @@
   };
 
 
+
+  // =================== Envoi automatique Nawris (10:30 / 12:30) ===================
+  function asShow(j) {
+    const L = j.last;
+    $("asBox").innerHTML = `الحالة: <b>${j.on ? "✅ خدام" : "⏸️ متوقف"}</b> · الأوقات: ${j.hours.join(" و ")} · فالانتظار دابا: <b>${j.waiting}</b> طلبية مؤكدة` +
+      (L ? `<br>آخر إرسال: ${esc(local(L.at))} (${esc(L.by)}) — ✅ ${L.sent}${L.failed.length ? ` · ⚠️ ${L.failed.length} خاصهم يدويا:<br>• ` + L.failed.map(esc).join("<br>• ") : ""}` : "");
+  }
+  async function asCall(body) {
+    if (demo) return asShow({ on: true, hours: ["10:30", "12:30"], waiting: 3, last: { at: new Date().toISOString(), by: "Auto 10:30", sent: 5, failed: ["LY-DEMO1 (سارة, بنغازي) : Zone (منطقة) à choisir"] } });
+    try { asShow(await api("POST", Object.assign({ action: "autosend" }, body))); } catch (e) { $("asBox").textContent = "❌ " + e.message; }
+  }
+  $("asOn").onclick = () => asCall({ on: true });
+  $("asOff").onclick = () => confirm("نوقفو الإرسال التلقائي؟") && asCall({ on: false });
+  $("asRun").onclick = () => confirm("نبعثو دابا كاع الطلبيات المؤكدة اللي مازال ما تبعثوش للنورس؟") && asCall({ run: true });
+
   // =================== ACCUEIL ERP (tuiles) ===================
   const goTab = (t) => document.querySelector(`.tabs button[data-tab="${t}"]`).click();
   const NW_TILES = [
     ["في الشركة", [3], "🏢"], ["محفوظة و مرسلة", [1, 2, 22], "📝"], ["بالطريق للفرع", [16], "🛣️"], ["طلبات وصلت الفرع", [17], "🏬"],
     ["جاري توصيل مع مندوب", [4, 14, 20, 23], "🛵"], ["مؤجلة مع المندوب", [13], "⏸️"], ["راجع بالطريق للفرع", [18], "↩️"], ["راجع في الفرع", [19], "📦", "hot"],
-    ["راجع لدى المندوب", [15], "🔁"], ["راجع في الشركة", [5], "📦", "hot"], ["طلبات مسلمة", [7], "✅", "ok"], ["تمت التسوية", [8], "💵", "ok"],
+    ["راجع لدى المندوب", [15], "🔁"], ["معاد إرسالها ♻️", [10], "♻️"], ["راجع في الشركة", [5], "📦", "hot"], ["طلبات مسلمة", [7], "✅", "ok"], ["تمت التسوية", [8], "💵", "ok"],
   ];
   function tile(n, t, ic, cls, act) { return `<button type="button" class="tile ${cls || ""}" data-act="${esc(act)}"><span class="ic">${ic}</span><span class="n">${n}</span><span class="t">${esc(t)}</span></button>`; }
   function renderHome() {
@@ -1241,7 +1262,7 @@
         m.pairs.map((p, i) => {
           const o = p.order, r = p.ret;
           return `<tr><td><input type="checkbox" data-rs="${i}" ${rs.sel.has(i) ? "checked" : ""}></td>
-            <td><b>${esc(o.name || "—")}</b> <span class="sub" dir="ltr">${esc(ph0(o.phone))}</span><br><span class="pill">${esc(o.city)}</span> ${esc(PR[o.prod])} ×${o.qty}<div class="sub">${esc(o.addr)} · ${esc(o.created.slice(5, 16))}</div></td>
+            <td><b>${esc(o.name || "—")}</b> <span class="sub" dir="ltr">${esc(ph0(o.phone))}</span> <span class="pill ${o.src === "plat" ? "b" : ""}">${o.src === "plat" ? "Auraly" : "NN"}</span><br><span class="pill">${esc(o.city)}</span> ${esc(PR[o.prod])} ×${o.qty}<div class="sub">${esc(o.addr)} · ${esc(o.created.slice(5, 16))}</div></td>
             <td class="rsarrow">←</td>
             <td><b dir="ltr">#${esc(r.code)}</b> <span class="pill ${r.where === "فرع" ? "b" : ""}">راجع في ${esc(r.where === "فرع" ? "الفرع" : "الشركة")}</span><div class="sub">${esc(r.gov)}${r.hasZone ? " / " + esc(r.area) : ""} · ${esc(r.summary || PR[r.prod])} · ${esc(r.amount)} د.ل</div><div class="sub">بدائل: ${p.options}</div></td>
             <td>📞 <b dir="ltr">${esc(ph0(o.phone))}</b>${r.hasZone ? `<br><input type="text" data-zone="${i}" value="${esc(p.zone != null ? p.zone : o.addr)}" placeholder="المنطقة الجديدة">` : `<div class="sub">ولاية بلا مناطق: الهاتف فقط</div>`}</td></tr>`;
@@ -1269,7 +1290,7 @@
   $("rsPairs").oninput = (e) => { if (e.target.dataset.zone != null) rs.match.pairs[+e.target.dataset.zone].zone = e.target.value; };
   $("rsGoBtn").onclick = async () => {
     const items = [...rs.sel].sort((a, b) => a - b).map((i) => rs.match.pairs[i]).map((p) => ({ code: p.ret.code, where: p.ret.where, hasZone: p.ret.hasZone,
-      zone: p.ret.hasZone ? (p.zone != null ? p.zone : p.order.addr) : "", no: p.order.no, name: p.order.name, phone: p.order.phone, city: p.order.city, prod: p.order.prod, qty: p.order.qty }));
+      zone: p.ret.hasZone ? (p.zone != null ? p.zone : p.order.addr) : "", no: p.order.no, src: p.order.src || "nn", key: p.order.key || "", name: p.order.name, phone: p.order.phone, city: p.order.city, prod: p.order.prod, qty: p.order.qty }));
     if (!items.length) return;
     const list = items.map((x) => `#${x.code} ← ${x.name || "—"} (${x.city}, ${ph0(x.phone)})`).join("\n");
     if (!confirm(`نبعثو « طلب إعادة الإرسال » للنورس لهاد ${items.length} طرود؟\n\n${list}\n\nمن بعد، ملي يوليو « معاد إرساله »، تبعث التذكرة باش يتبدل الهاتف${items.some((x) => x.hasZone) ? " والمنطقة" : ""}.`)) return;

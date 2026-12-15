@@ -43,6 +43,13 @@
       const msg = `${t("waConfirmMsg")}\n${t("orderNo")}: ${o.id}\n${o.produit} x${o.quantite}\n${t("total")}: ${total}\n${o.nom} — ${o.ville}`;
       wa.href = `https://wa.me/${S.whatsapp}?text=${encodeURIComponent(msg)}`;
       if (!S.whatsapp) wa.hidden = true;
+      // Le client confirme sur WhatsApp → la commande passe « Confirmé » dans la plateforme
+      const API = S.apiUrl && !S.apiUrl.startsWith("__") ? S.apiUrl : "";
+      wa.addEventListener("click", () => {
+        if (!API || !o.id) return;
+        const q = new URLSearchParams({ action: "wa-confirm", id: o.id, phone: o.telephone || "" });
+        try { fetch(API + "?" + q, { mode: "no-cors", keepalive: true }); } catch (e) {}
+      });
     } else {
       recap.hidden = true;
       wa.href = `https://wa.me/${S.whatsapp}`;
