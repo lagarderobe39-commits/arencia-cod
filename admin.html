@@ -416,6 +416,7 @@
     <section id="home">
       <div class="hsec"><h2>🛒 طلبيات المتجر <small id="hOrdersNote"></small></h2><div class="tiles" id="hOrders"></div></div>
       <div class="hsec"><h2>🚚 النورس <small id="hNwNote"></small></h2><div class="tiles" id="hNw"></div></div>
+      <div class="hsec"><h2>📦 الستوك عند النورس <small id="hStNote"></small></h2><div class="tiles" id="hSt"></div></div>
       <div class="hsec"><h2>♻️ إعادة إرسال المرتجعات <small>راجع في الشركة + راجع في الفرع ← طلبيات آخر 24 ساعة</small></h2><div class="tiles" id="hRs"></div></div>
     </section>
 
@@ -469,6 +470,7 @@
         <div class="panel"><h3>Résultats par source pub</h3><div id="pSources"></div></div>
       </div>
       <div class="panel"><h3>Par jour</h3><div id="pDays"></div></div>
+      <div class="panel"><h3>Par campagne — livraison réelle (boutique Auraly)</h3><div id="pCamps"></div></div>
     </section>
 
     <section id="settings" hidden>
@@ -490,7 +492,7 @@
         <h3>🚚 الإرسال التلقائي للنورس</h3>
         <p class="muted" style="margin:0">كل يوم حوالي <b>10:30</b> و<b>12:30</b> (توقيت ليبيا) تتبعث الطلبيات « Confirmé » اللي مازال ما تبعثوش. الطلبيات ♻️ (معاد إرسالها من مرتجع) ما تتبعثش من الستوك.</p>
         <div id="asBox" class="muted">…</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="asOn">تشغيل</button><button class="btn light" id="asOff">إيقاف</button><button class="btn light" id="asRun">ابعث دابا</button></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="asOn">تشغيل</button><button class="btn light" id="asOff">إيقاف</button><button class="btn light" id="asRun">ابعث دابا</button><button class="btn light" id="asSum">📊 ملخص تيليغرام دابا</button></div>
       </div>
       <div class="panel set" style="margin-top:12px">
         <h3>💬 Message de confirmation WhatsApp</h3>
@@ -597,7 +599,7 @@
   const rowOrder = (o) => ({ _key: o.key, "ID": o.id, "Date": local(o.date), "Nom": o.nom, "Téléphone": o.telephone, "Ville": o.ville,
     "Adresse": o.adresse, "Produit": o.produit, "Quantité": String(o.quantite), "Total": String(o.total), "Devise": o.devise,
     "Statut": o.statut, "Doublon": o.doublon ? "⚠️ Oui" : "", "Source": o.source, "Campagne": o.campagne, "Notes": o.notes || "", "Sheet": o.sheet || "", "IP": o.ip || "", "Suspect": o.suspect ? "⚠️ Oui" : "",
-    "Nawris": (o.nawris?.renvoi ? "♻️ " : "") + (o.nawris?.code || ""), _renvoi: !!o.nawris?.renvoi, _wa: o.waClick || "", "Nawris statut": o.nawris?.status || "", "Nawris wilaya": [o.nawris?.government, o.nawris?.area].filter(Boolean).join(" / "),
+    "Nawris": (o.nawris?.renvoi ? "♻️ " : "") + (o.nawris?.code || ""), _renvoi: !!o.nawris?.renvoi, _wa: o.waClick || "", _hold: !o.nawris?.code ? (o.autoHold || "") : "", "Nawris statut": o.nawris?.status || "", "Nawris wilaya": [o.nawris?.government, o.nawris?.area].filter(Boolean).join(" / "),
     "Livreur": [o.nawris?.captain, o.nawris?.captainPhone].filter(Boolean).join(" "), _nwErr: o.nawrisError || "",
     "Tentatives": String(o.tentatives || 0), "Rappel": o.rappel ? local(o.rappel) : "", _rappel: o.rappel || "", _capi: o.capi || null, _log: o.log || [] });
   const rowAbandon = (a) => ({ _key: a.key, "Date": local(a.date), "Nom": a.nom, "Téléphone": a.telephone, "Ville": a.ville, "Adresse": a.adresse,
@@ -683,7 +685,7 @@
     if (tab === "queue") renderQueue();
     if (tab === "orders") renderOrders();
     if (tab === "abandon") renderAbandons();
-    if (tab === "profit") renderProfit();
+    if (tab === "profit") { renderProfit(); renderCamps(); }
     if (tab === "settings") { renderSettings(); if (isOwner()) asCall({}); }
     if (tab === "nawris") renderNw();
     if (tab === "home") renderHome();
@@ -963,7 +965,7 @@
     qShown = [...q.now, ...q.later];
     const card = (r, i, due) => `<div class="qcard ${r["Statut"] === "Reporté" && due ? "due" : ""}">
       <div>
-        <h4>${esc(r["Nom"])} <span dir="ltr" style="font-weight:600">${esc(r["Téléphone"])}</span> ${histBadge(r)}</h4>
+        <h4>${esc(r["Nom"])} <span dir="ltr" style="font-weight:600">${esc(r["Téléphone"])}</span> ${histBadge(r)} <span data-rp="${esc(r["Téléphone"])}"></span></h4>
         <div class="meta">📍 ${esc(r["Ville"])} — ${esc(r["Adresse"])} · 📦 ${esc(r["Produit"])} x${esc(r["Quantité"])} · <b>${money(num(r["Total"]))}</b></div>
         <div class="meta">${esc(r["Statut"])}${+r["Tentatives"] ? ` · 📵 ${r["Tentatives"]}/3 sans réponse` : ""}${r["Rappel"] ? ` · ⏰ rappel ${esc(r["Rappel"])}` : ""} · reçue ${esc(r["Date"])}${r["Notes"] ? ` · 📝 ${esc(r["Notes"])}` : ""}</div>${waSentTag(r)}
       </div>
@@ -975,6 +977,7 @@
         <button class="later" data-q="reporte" data-i="${i}">⏰ Reporter</button>
         <button class="cancel" data-q="annule" data-i="${i}">❌ Annulé</button>
       </div></div>`;
+    setTimeout(fillRates, 0);
     $("queueList").innerHTML = (q.now.length ? q.now.map((r, i) => card(r, i, true)).join("") : `<div class="empty">🎉 Personne à appeler pour l'instant.</div>`)
       + (q.later.length ? `<div class="qsec">⏰ Rappels programmés</div>` + q.later.map((r, i) => card(r, q.now.length + i, false)).join("") : "");
   }
@@ -1194,7 +1197,8 @@
   function asShow(j) {
     const L = j.last;
     $("asBox").innerHTML = `الحالة: <b>${j.on ? "✅ خدام" : "⏸️ متوقف"}</b> · الأوقات: ${j.hours.join(" و ")} · فالانتظار دابا: <b>${j.waiting}</b> طلبية مؤكدة` +
-      (L ? `<br>آخر إرسال: ${esc(local(L.at))} (${esc(L.by)}) — ✅ ${L.sent}${L.failed.length ? ` · ⚠️ ${L.failed.length} خاصهم يدويا:<br>• ` + L.failed.map(esc).join("<br>• ") : ""}` : "");
+      `<br>ما يتبعثش أوتوماتيكيا: الطلبيات المكررة، والأرقام اللي عندها أقل من ${j.minRate || 30}% استلام عند النورس (تبقى للاتصال).` +
+      (L ? `<br>آخر إرسال: ${esc(local(L.at))} (${esc(L.by)}) — ✅ ${L.sent}${L.failed.length ? ` · ⚠️ ${L.failed.length} خاصهم يدويا:<br>• ` + L.failed.map(esc).join("<br>• ") : ""}${(L.held || []).length ? `<br>⏸️ ${L.held.length} محبوسة للاتصال:<br>• ` + L.held.map(esc).join("<br>• ") : ""}` : "");
   }
   async function asCall(body) {
     if (demo) return asShow({ on: true, hours: ["10:30", "12:30"], waiting: 3, last: { at: new Date().toISOString(), by: "Auto 10:30", sent: 5, failed: ["LY-DEMO1 (سارة, بنغازي) : Zone (منطقة) à choisir"] } });
@@ -1202,7 +1206,54 @@
   }
   $("asOn").onclick = () => asCall({ on: true });
   $("asOff").onclick = () => confirm("نوقفو الإرسال التلقائي؟") && asCall({ on: false });
+  $("asSum").onclick = () => asCall({ summary: true }).then(() => toast("📊 تبعث الملخص فتيليغرام"));
   $("asRun").onclick = () => confirm("نبعثو دابا كاع الطلبيات المؤكدة اللي مازال ما تبعثوش للنورس؟") && asCall({ run: true });
+
+
+  // =================== Taux de livraison, stock, rappel WhatsApp, campagnes ===================
+  const rateCache = {};
+  async function fillRates() {
+    const els = [...document.querySelectorAll("[data-rp]")];
+    const need = [...new Set(els.map((e) => e.dataset.rp).filter((p) => p && !(p in rateCache)))];
+    if (need.length && !demo) { try { Object.assign(rateCache, Object.fromEntries(need.map((p) => [p, null]))); const j = await api("POST", { action: "rates", phones: need });
+      Object.entries(j.rates || {}).forEach(([k, v]) => need.filter((p) => p.replace(/\D/g, "").endsWith(k)).forEach((p) => (rateCache[p] = v))); } catch (e) {} }
+    if (demo) need.forEach((p, i) => (rateCache[p] = [{ rate: 90, total: 10, delivered: 9 }, { rate: 20, total: 5, delivered: 1 }, { rate: 0, total: 0 }][i % 3]));
+    document.querySelectorAll("[data-rp]").forEach((e) => { if (rateCache[e.dataset.rp] !== undefined) e.innerHTML = rateBadge(rateCache[e.dataset.rp]); });
+  }
+  function waDay(x) {
+    const d = String(x.phone || "").replace(/\D/g, "").slice(-9); if (!d) return "";
+    const nom = (x.order && x.order.nom) || "";
+    const msg = `السلام عليكم${nom ? " " + nom : ""} 🌸\nطلبيتك من ${S.nom || "متجرنا"} خارجة اليوم مع المندوب ديال النورس.\nخلي الهاتف قريب منك باش يتصل بيك ويوصلهالك، والدفع عند الاستلام. شكراً 🙏`;
+    return `<a class="wa" target="_blank" rel="noopener" href="https://wa.me/218${d}?text=${encodeURIComponent(msg)}">💬 تذكير</a>`;
+  }
+  let stock = null;
+  async function renderStock() {
+    const draw = () => {
+      if (!stock) return ($("hSt").innerHTML = tile("…", "جاري التحميل", "📦", "soft wait", ""));
+      if (!stock.ok) return ($("hSt").innerHTML = `<div class="empty">${esc(stock.error || "")}</div>`);
+      $("hSt").innerHTML = stock.items.map((x) => tile(x.qty, x.name, "📦", x.qty < stock.min ? "hot" : "soft", "")).join("");
+      $("hStNote").textContent = `(تنبيه تيليغرام تحت ${stock.min} قطعة)`;
+    };
+    draw();
+    if (stock && Date.now() - stock._t < 300000) return;
+    if (demo) stock = { ok: true, min: 30, items: [{ name: "سيروم arencia", sku: "arencia50", qty: 21 }, { name: "بوتكس سم النحل", sku: "BOTOX30", qty: 25 }, { name: "Retinal لشد البشرة", sku: "RETINAL70", qty: 0 }] };
+    else { try { stock = await api("POST", { action: "nw-stock" }); } catch (e) { stock = { ok: false, error: e.message }; } }
+    stock._t = Date.now(); if (tab === "home") draw();
+  }
+  function renderCamps() {
+    const o = data.orders.filter((x) => inPeriod(x) && x["Statut"] !== "Supprimé");
+    const g = {};
+    o.forEach((x) => { const k = x["Campagne"] || "(sans campagne)"; (g[k] = g[k] || []).push(x); });
+    const rows = Object.entries(g).map(([k, L]) => {
+      const n = (s) => L.filter((x) => s.includes(x["Statut"])).length;
+      const liv = n(["Livré"]), ret = n(["Retour"]), ca = L.filter((x) => x["Statut"] === "Livré").reduce((t, x) => t + num(x["Total"]), 0);
+      return { k, total: L.length, conf: n(["Confirmé", "Expédié", "Livré", "Retour"]), liv, ret, rate: liv + ret ? Math.round((liv / (liv + ret)) * 100) : null, ca };
+    }).sort((a, b) => b.total - a.total);
+    $("pCamps").innerHTML = !rows.length ? `<div class="empty">Aucune commande sur la période.</div>` :
+      `<table class="rstable"><thead><tr><th>Campagne</th><th>Commandes</th><th>Confirmées</th><th>Livrées</th><th>Retours</th><th>Taux de livraison</th><th>CA livré</th></tr></thead><tbody>` +
+      rows.map((r) => `<tr><td dir="ltr">${esc(r.k)}</td><td>${r.total}</td><td>${r.conf}</td><td>${r.liv}</td><td>${r.ret}</td><td>${r.rate == null ? "—" : `<span class="pill ${r.rate >= 50 ? "b" : r.rate < 25 ? "r" : ""}">${r.rate}%</span>`}</td><td>${money(r.ca)}</td></tr>`).join("") +
+      `</tbody></table><p class="muted" style="font-size:12px;margin:8px 0 0">Coût par livré : divisez la dépense Meta de la campagne par « Livrées ». Les commandes Lightfunnels (feuille NN) ne sont pas dans la plateforme.</p>`;
+  }
 
   // =================== ACCUEIL ERP (tuiles) ===================
   const goTab = (t) => document.querySelector(`.tabs button[data-tab="${t}"]`).click();
@@ -1220,12 +1271,14 @@
       tile(by("Confirmé"), "مؤكدة", "✔️", "", "st:Confirmé"), tile(by("Expédié"), "مرسلة للنورس", "🚚", "", "st:Expédié"),
       tile(by("Livré"), "مسلمة", "✅", "ok", "st:Livré"), tile(by("Retour"), "مرتجعة", "↩️", "", "st:Retour"),
       tile(by("Annulé"), "ملغاة", "✖️", "soft", "st:Annulé"), tile(ab, "سلات متروكة", "⏳", "soft", "tab:abandon"),
+      tile(o.filter((x) => x._hold).length, "محبوسة للاتصال ⏸️", "⏸️", "soft", "st:Confirmé"),
     ].join("");
     $("hOrdersNote").textContent = `(${o.length} طلبية فالمجموع)`;
     if (!nw.list && !nw.loading) loadNw();
     const L = nw.list || [];
     $("hNw").innerHTML = NW_TILES.map(([t, codes, ic, cls]) => tile(nw.list ? L.filter((x) => codes.includes(x.statusCode)).length : "…", t, ic, (cls || "") + (nw.list ? "" : " wait"), "nw:" + codes.join(",") + ":" + t)).join("");
     $("hNwNote").textContent = nw.list ? `(آخر ${nw.days} يوم)` : "(جاري التحميل…)";
+    renderStock();
     const r = rs.match;
     $("hRs").innerHTML = [
       tile(r ? r.pairs.length : "…", "طرود تقدر تعاود ترسلها", "♻️", "hot", "tab:resend"),
@@ -1396,7 +1449,7 @@
         <div class="meta"><span dir="ltr">📱 ${esc(x.phone)}</span>${x.captain ? ` · 🛵 ${esc(x.captain)} <span dir="ltr">${esc(x.captainPhone)}</span>` : ""}${x.branch ? ` · 🏢 ${esc(x.branch)}` : ""}${x.recu ? ` · 💰 ${money(x.recu)}` : ""}</div>
         ${x.delai ? `<div class="why">⏰ ${esc(x.delai)}</div>` : ""}${x.retour ? `<div class="why">↩️ ${esc(x.retour)}</div>` : ""}${x.notes ? `<div class="meta">📝 ${esc(x.notes)}</div>` : ""}
       </div>
-      <div class="btns">${telA(x.captainPhone, "📞 المندوب")}${telA(x.phone, "📞 الزبون")}<button data-nd="${esc(x.code)}">التفاصيل ›</button></div>
+      <div class="btns">${[4, 13, 14, 20, 23].includes(x.statusCode) ? waDay(x) : ""}${telA(x.captainPhone, "📞 المندوب")}${telA(x.phone, "📞 الزبون")}<button data-nd="${esc(x.code)}">التفاصيل ›</button></div>
     </div>`).join("") : `<div class="empty">لا توجد طرود${q ? " لهذا البحث" : ""}.</div>`;
   }
   $("nwDays").onclick = (e) => { const d = e.target.dataset.d; if (!d) return; nw.days = +d; document.querySelectorAll("#nwDays button").forEach((b) => b.classList.toggle("on", b === e.target)); nw.list = null; loadNw(); };
