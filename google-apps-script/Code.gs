@@ -32,7 +32,8 @@ function handleRequest(p) {
       "Product", "Quantity", "OrderBump", "Total_LYD",
       "Source", "Campaign", "Ad", "AdSet", "Placement",
       "Session", "FBP", "FBC", "URL", "UserAgent",
-      "FunnelName", "ProductName"
+      "FunnelName", "ProductName",
+      "ClientCode", "Wilaya", "WilayaCode", "Commune", "Address", "NawrisSKU", "Note", "NawrisReady"
     ]);
   }
 
@@ -58,7 +59,15 @@ function handleRequest(p) {
     p.url || "",
     p.ua || "",
     p.funnel_name || p.funnel || "",
-    p.product_name || p.product || p.produit || ""
+    p.product_name || p.product || p.produit || "",
+    p.client_code || "",
+    p.wilaya || p.city || "",
+    p.wilaya_code || "",
+    p.commune || "",
+    p.address || "",
+    p.nawris_sku || "",
+    p.note || "",
+    p.nawris_ready || "no"
   ]);
 
   return ContentService

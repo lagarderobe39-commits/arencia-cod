@@ -85,6 +85,8 @@
     .nw { font-size: 12px; line-height: 1.35; }
     .nw b { color: var(--ok); }
     .nw .e { color: var(--bad); }
+    .nw-ready { display: inline-block; background: #dcfce7; color: #166534; border: 1px solid #86efac; border-radius: 99px; padding: 2px 8px; font-size: 11px; font-weight: 800; margin-bottom: 4px; }
+    .nw-fix { display: inline-block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; border-radius: 8px; padding: 2px 7px; font-size: 11px; font-weight: 800; margin-bottom: 4px; }
     .btn-nw { border: 1px solid #1d4ed8; color: #1d4ed8; background: #eff6ff; border-radius: 8px; padding: 6px 10px; cursor: pointer; font-weight: 700; white-space: nowrap; }
     dialog#nwDlg { border: 0; border-radius: 14px; padding: 0; width: min(440px, 94vw); box-shadow: 0 20px 60px rgba(0,0,0,.3); }
     dialog#nwDlg::backdrop { background: rgba(15,23,42,.45); }
@@ -955,6 +957,23 @@
     if (m) return `<div><span class="pill" style="margin-bottom:3px">⚡ ${esc(m[1])}</span></div><b>${esc(m[2])}</b>`;
     return esc(s);
   };
+  const NW_AREA_REQ_CITIES = new Set(["طرابلس", "بنغازي", "مصراتة", "الزاوية", "ضواحي_طرابلس", "ضواحي_بنغازي", "ضواحي_الزاوية", "ضواحي_صبراته", "ضواحي_صرمان", "صرمان", "صبراتة", "بئر_الغنم"]);
+  function nawrisCheck(r) {
+    const reasons = [];
+    const ph = String(r["Téléphone"] || "").replace(/[^\d+]/g, "");
+    const validPh = /^09\d{8}$/.test(ph) || /^\+?213[567]\d{8}$/.test(ph) || /^0[567]\d{8}$/.test(ph);
+    if (!validPh) reasons.push("رقم الهاتف غير صحيح");
+    const ville = String(r["Ville"] || "").trim();
+    const adr = String(r["Adresse"] || "").trim();
+    if (!ville) reasons.push("المدينة مفقودة");
+    if (!adr || (NW_AREA_REQ_CITIES.has(ville) && adr.length < 3)) reasons.push("العنوان أو المنطقة مفقودة");
+    if (!String(r["Produit"] || "").trim()) reasons.push("المنتج غير مربوط");
+    if ((+r["Quantité"] || 0) < 1) reasons.push("الكمية 0");
+    if (num(r["Total"]) <= 0) reasons.push("المجموع غير صالح");
+    if (r["Doublon"]) reasons.push("طلب مكرر");
+    if (isBl(r)) reasons.push("عميل محظور");
+    return { ok: reasons.length === 0, reasons };
+  }
   function renderOrders() {
     renderBlock();
     buildHistory();
@@ -964,7 +983,9 @@
     if (!shown.length) return ($("ordersTable").innerHTML = `<div class="empty">Aucune commande pour cette période.</div>`);
     const allOn = shown.length && shown.every((r) => selected.has(r._key));
     $("ordersTable").innerHTML = `<table><thead><tr><th class="ck"><input type="checkbox" id="ckAll" ${allOn ? "checked" : ""} title="Tout sélectionner"></th><th>ID / Date</th><th>Client</th><th>Ville / Adresse</th><th>Produit</th><th>Total</th><th>Statut</th><th>Source</th><th>النورس</th><th>Actions</th></tr></thead><tbody>` +
-      shown.map((r, i) => `<tr>
+      shown.map((r, i) => {
+        const nwChk = nawrisCheck(r);
+        return `<tr>
         <td class="ck"><input type="checkbox" data-ck="${esc(r._key)}" ${selected.has(r._key) ? "checked" : ""}></td>
         <td><b>${esc(r["ID"])}</b><div class="sub">${esc(r["Date"])}</div></td>
         <td data-l="Client"><b>${esc(r["Nom"])}</b> ${histBadge(r)}<div class="sub" dir="ltr">${esc(r["Téléphone"])} ${r["Doublon"] ? `<span class="dup">doublon</span>` : ""}${r["Suspect"] ? ` <span class="dup" title="Plus de 5 commandes en 1 h depuis cette IP">⚠️ suspect</span>` : ""}${isBl(r) ? ` <span class="dup">⛔ bloqué</span>` : ""}</div>${r["IP"] ? `<div class="ip" dir="ltr">IP ${esc(r["IP"])}</div>` : ""}</td>
@@ -975,7 +996,7 @@
         <td data-l="Source">${esc(r["Source"] || "direct")}<div class="sub">${esc(r["Campagne"])}</div></td>
         <td class="nw" data-l="النورس">${r["Nawris"]
           ? `<b>✅ ${esc(r["Nawris"])}</b><div>${esc(r["Nawris statut"] || "مرسلة")}</div><div class="sub">${esc(r["Nawris wilaya"])}</div>${r["Livreur"] ? `<div class="sub" dir="ltr">🛵 ${esc(r["Livreur"])}</div>` : ""}`
-          : `<button class="btn-nw" data-nw="${i}">🚚 Envoyer</button>${r._nwErr ? `<div class="e">${esc(r._nwErr)}</div>` : ""}`}</td>
+          : `${nwChk.ok ? `<div class="nw-ready">✓ Nawris-ready</div>` : `<div class="nw-fix">⚠️ يحتاج تصحيح: ${esc(nwChk.reasons[0])}</div>`}<div><button class="btn-nw" data-nw="${i}">${nwChk.ok ? "🚚 Envoyer" : "🔧 تصحيح وإرسال"}</button></div>${r._nwErr ? `<div class="e">${esc(r._nwErr)}</div>` : ""}`}</td>
         <td class="act">
           <a href="tel:${esc(r["Téléphone"])}" title="Appeler">📞</a>
           ${waBtn(r)}
@@ -983,7 +1004,8 @@
           <button data-log="${i}" title="Historique de la commande">🕘</button>
           ${isOwner() ? `<button data-block="${i}" title="${isBl(r) ? "Débloquer ce client" : "Bloquer ce client (IP + téléphone)"}">${isBl(r) ? "✅" : "⛔"}</button>
           <button data-del="${i}" title="${r["Statut"] === "Supprimé" ? "Supprimer définitivement" : "Supprimer"}">${r["Statut"] === "Supprimé" ? "❌" : "🗑"}</button>` : ""}
-        </td></tr>`).join("") + `</tbody></table>`;
+        </td></tr>`;
+      }).join("") + `</tbody></table>`;
   }
 
   function renderAbandons() {
