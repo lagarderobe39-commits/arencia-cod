@@ -2,121 +2,411 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#2C3614" />
-  <title>Boutique</title>
-  <!-- Meta Pixel : chargé en premier pour compter la visite dès l'arrivée -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B1B32" />
+  <title>سيروم أرينسيا الأصلي | Arencia Skincare ليبيا — الدفع عند الاستلام</title>
+  <meta name="description" content="اطلب سيروم أرينسيا الأصلي في ليبيا الآن. الدفع عند الاستلام والتوصيل السريع خلال 24-48 ساعة لجميع المدن الليبية." />
+
+  <!-- Meta Pixel 917342296831476 -->
   <script>
-  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-  fbq("init", "917342296831476"); fbq("track", "PageView");
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+    document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq("init", "917342296831476");
+    fbq("track", "PageView");
   </script>
+  <noscript>
+    <img height="1" width="1" style="display:none" alt=""
+      src="https://www.facebook.com/tr?id=917342296831476&ev=PageView&noscript=1" />
+  </noscript>
+
   <link rel="preconnect" href="https://connect.facebook.net" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
-  <script src="config.js?v=2"></script>
-  <script src="i18n.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <link rel="preload" as="image" href="images/arencia-1.jpg" />
+  <link rel="stylesheet" href="assets/funnel.css?v=1" />
+  <script src="config.js?v=3"></script>
+
   <!-- Google Analytics 4 -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-JLSWRNQ94H"></script>
-  <script>window.dataLayer = window.dataLayer || []; function gtag(){ dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', 'G-JLSWRNQ94H');</script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+    gtag("js", new Date());
+    gtag("config", "G-JLSWRNQ94H");
+  </script>
 </head>
-<body>
-  <div class="topbar"><div class="topbar-in" id="topbar"></div></div>
+<body class="bg-navy-50 text-navy-900 font-cairo antialiased selection:bg-gold-200 selection:text-navy-950">
 
-  <main class="page">
-    <!-- Hero -->
-    <section class="hero">
-      <div class="brand" id="brand"></div>
-      <h1 id="titre"></h1>
-      <p class="sub" id="sousTitre"></p>
-      <div class="chips" id="chips"></div>
-      <a href="#orderForm" class="btn" data-i18n="heroCta"></a>
-      <div class="from"><span data-i18n="from"></span> <b id="prixMin"></b></div>
-    </section>
+  <!-- Top Announcement Strip -->
+  <div class="bg-navy-950 text-white border-b border-gold-500/40 px-3 py-2 text-center text-xs sm:text-sm font-bold tracking-wide">
+    <span class="inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+      <span>🚚 التوصيل السريع خلال 24-48 ساعة لكل ليبيا</span>
+      <span class="text-gold-400">•</span>
+      <span class="text-gold-300">💵 الدفع نقداً عند الاستلام</span>
+    </span>
+  </div>
 
-    <!-- Vidéo / photos -->
-    <section class="gallery">
-      <div class="main-img"><img id="mainImg" alt="" />
-      </div>
-      <div class="thumbs" id="thumbs"></div>
-    </section>
+  <!-- Hero Dark Navy Backdrop -->
+  <header class="bg-gradient-to-b from-navy-900 via-navy-900 to-navy-800 text-white pt-4 pb-10 px-3 sm:px-4 border-b-2 border-gold-500/50">
+    <div class="max-w-[520px] mx-auto">
 
-    <!-- Formulaire -->
-    <form id="orderForm" name="commande" method="POST" class="card" novalidate>
-      <p hidden><label>bot <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
-      <input type="hidden" name="produit" />
-      <input type="hidden" name="quantite" />
-      <input type="hidden" name="total" />
-
-      <div class="card-head">
-        <h2 data-i18n="formTitle"></h2>
-        <p class="hint" data-i18n="formHint"></p>
+      <!-- Luxury Brand Pill -->
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-gold-500/15 border border-gold-400/50 px-3 py-1 text-xs font-extrabold text-gold-300">
+          <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span>
+          ARENCIA SKINCARE • الأصلي في ليبيا
+        </span>
+        <span class="inline-flex items-center gap-1 text-xs font-bold text-gold-300">
+          ★★★★★ <span class="text-white/90">4.9</span>
+        </span>
       </div>
 
-      <div class="card-body">
-        <label><span data-i18n="name"></span>
-          <input name="nom" required minlength="3" data-i18n-ph="namePh" autocomplete="name" />
-        </label>
-        <label><span data-i18n="phone"></span>
-          <input name="telephone" type="tel" inputmode="tel" dir="ltr" required data-i18n-ph="phonePh" autocomplete="tel" />
-        </label>
-        <label><span data-i18n="city"></span>
-          <select name="ville" id="ville" required></select>
-        </label>
-        <label><span data-i18n="address"></span>
-          <input name="adresse" required data-i18n-ph="addressPh" autocomplete="street-address" />
-        </label>
+      <!-- 1. HERO VIDEO ON TOP -->
+      <div class="relative rounded-2xl overflow-hidden bg-navy-950 border border-gold-500/45 shadow-luxury">
+        <video
+          id="heroVideo"
+          src="video.mp4"
+          poster="images/arencia-1.jpg"
+          autoplay
+          muted
+          loop
+          playsinline
+          webkit-playsinline="true"
+          controls
+          preload="metadata"
+          class="w-full max-h-[62vh] object-cover block bg-navy-950"
+        ></video>
 
-        <div class="qty-label" data-i18n="quantity"></div>
-        <div class="offers" id="offers"></div>
+        <!-- Fallback image if video cannot play in restricted WebView -->
+        <img
+          id="heroFallbackImg"
+          src="images/arencia-1.jpg"
+          alt="سيروم أرينسيا الأصلي للعناية بالبشرة"
+          class="hidden w-full h-auto object-cover"
+        />
 
-        <div class="summary">
-          <span data-i18n="total"></span>
-          <b id="totalTxt"></b>
+        <!-- Top-left floating badge -->
+        <div class="pointer-events-none absolute top-3 left-3 rounded-lg bg-navy-950/85 backdrop-blur-sm border border-gold-400/60 px-2.5 py-1 text-[11px] font-extrabold text-gold-300">
+          توصيل 24-48 ساعة 🇱🇾
         </div>
 
-        <button type="submit" class="btn cta" id="submitBtn" data-i18n="cta"></button>
-        <p class="trust"><span data-i18n="trust"></span> • 🚚 <span id="livraison"></span></p>
-        <p class="error" id="formError" hidden></p>
-
+        <!-- Mute / Unmute toggle for mobile & Facebook IAB -->
+        <button
+          type="button"
+          id="muteToggleBtn"
+          aria-label="تشغيل أو كتم الصوت"
+          class="absolute bottom-3 left-3 rounded-full bg-navy-950/80 hover:bg-navy-900 border border-gold-400/50 text-gold-200 px-3 py-1 text-xs font-bold transition"
+        >
+          🔇 تشغيل الصوت
+        </button>
       </div>
-    </form>
 
-    <!-- Prix (gardés pour le script) -->
-    <div class="price-row" hidden><span id="prix"></span><span id="prixBarre"></span><span id="economie"></span></div>
+      <!-- HEADLINE & PRICE DIRECTLY BELOW VIDEO -->
+      <div class="mt-4 text-center">
+        <h1 class="text-2xl sm:text-[26px] font-black leading-snug text-white">
+          سيروم أرينسيا الأصلي
+          <span class="text-gold-300 block sm:inline">لبشرة صافية وإشراقة كورية</span>
+        </h1>
+        <p class="mt-2 text-sm sm:text-[15px] text-navy-100/90 leading-relaxed">
+          تركيبة كورية مركّزة بفيتامين C والجلوتاثيون لتوحيد اللون، ترطيب عميق، ونضارة واضحة من الأسبوع الأول.
+        </p>
 
-    <!-- Points forts -->
-    <section class="block">
-      <div class="points" id="points"></div>
-      <a href="#orderForm" class="btn" data-i18n="heroCta"></a>
+        <!-- Price Display -->
+        <div class="mt-4 inline-flex flex-wrap items-center justify-center gap-3 rounded-2xl bg-navy-950/70 border border-gold-500/45 px-4 py-2.5 shadow-goldGlow">
+          <div class="flex items-baseline gap-1.5">
+            <span class="text-2xl sm:text-3xl font-black text-gold-400" id="heroPrice">189 د.ل</span>
+            <span class="text-xs font-bold text-gold-200/80">(LYD)</span>
+          </div>
+          <span class="text-sm text-white/55 line-through font-bold">240 د.ل</span>
+          <span class="rounded-full bg-emerald-500/20 border border-emerald-400/50 px-2.5 py-0.5 text-xs font-extrabold text-emerald-300">
+            الدفع عند الاستلام
+          </span>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <main class="max-w-[520px] mx-auto px-3 sm:px-4 -mt-5 pb-24">
+
+    <!-- 2. ONE-PAGE COD CHECKOUT FORM DIRECTLY UNDER VIDEO & PRICE -->
+    <section id="checkoutSection" aria-label="نموذج الطلب السريع" class="rounded-2xl bg-white border-2 border-gold-500/55 shadow-luxury overflow-hidden">
+      <div class="bg-gradient-to-l from-navy-900 to-navy-800 px-4 py-3.5 text-white flex items-center justify-between gap-2 border-b border-gold-500/40">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-white">أكمل طلبك في خطوة واحدة</h2>
+          <p class="text-xs text-gold-300 font-semibold">لا يوجد دفع مسبق — الدفع عند الاستلام</p>
+        </div>
+        <div class="text-left shrink-0 rounded-lg bg-gold-500/20 border border-gold-400/50 px-2.5 py-1">
+          <span class="block text-[11px] font-extrabold text-gold-300">⏳ متبقي <span id="stockBadge">13</span> علبة</span>
+        </div>
+      </div>
+
+      <form id="orderForm" class="p-4 sm:p-5 space-y-4" novalidate>
+        <!-- Honeypot anti-bot field -->
+        <div class="hidden" aria-hidden="true">
+          <label>Bot <input type="text" name="bot-field" tabindex="-1" autocomplete="off" /></label>
+        </div>
+
+        <!-- Hidden synced fields -->
+        <input type="hidden" name="product" id="hiddenProduct" value="سيروم أرينسيا الأصلي (Arencia Skincare)" />
+        <input type="hidden" name="quantity" id="hiddenQty" value="2" />
+        <input type="hidden" name="total" id="hiddenTotal" value="290" />
+
+        <!-- Name -->
+        <div>
+          <label for="nameInput" class="block text-sm font-extrabold text-navy-900 mb-1.5">
+            الاسم <span class="text-red-600">*</span>
+          </label>
+          <input
+            type="text"
+            id="nameInput"
+            name="name"
+            required
+            minlength="2"
+            autocomplete="name"
+            placeholder="مثال: سارة الفيتوري"
+            class="w-full h-12 px-3.5 rounded-xl border border-navy-900/20 bg-navy-50/50 text-base font-semibold text-navy-900 placeholder:text-navy-600/50 focus:outline-none focus:border-gold-500 focus:bg-white focus:ring-2 focus:ring-gold-400/35 transition"
+          />
+        </div>
+
+        <!-- Phone -->
+        <div>
+          <label for="phoneInput" class="block text-sm font-extrabold text-navy-900 mb-1.5">
+            الهاتف <span class="text-red-600">*</span>
+          </label>
+          <input
+            type="tel"
+            id="phoneInput"
+            name="phone"
+            inputmode="tel"
+            dir="ltr"
+            required
+            autocomplete="tel"
+            placeholder="09XXXXXXXX"
+            class="w-full h-12 px-3.5 rounded-xl border border-navy-900/20 bg-navy-50/50 text-base font-bold text-right text-navy-900 placeholder:text-navy-600/50 focus:outline-none focus:border-gold-500 focus:bg-white focus:ring-2 focus:ring-gold-400/35 transition"
+          />
+        </div>
+
+        <!-- City (exact placeholder Tripoli requested) -->
+        <div>
+          <label for="cityInput" class="block text-sm font-extrabold text-navy-900 mb-1.5">
+            المدينة <span class="text-red-600">*</span>
+          </label>
+          <input
+            type="text"
+            id="cityInput"
+            name="city"
+            required
+            autocomplete="address-level2"
+            list="libyaCities"
+            placeholder="Tripoli"
+            class="w-full h-12 px-3.5 rounded-xl border border-navy-900/20 bg-navy-50/50 text-base font-semibold text-navy-900 placeholder:text-navy-600/50 focus:outline-none focus:border-gold-500 focus:bg-white focus:ring-2 focus:ring-gold-400/35 transition"
+          />
+          <datalist id="libyaCities"></datalist>
+        </div>
+
+        <!-- Quantity Selector -->
+        <div>
+          <span class="block text-sm font-extrabold text-navy-900 mb-2">الكمية المطلوبة</span>
+          <div id="qtyOptions" class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="اختر الكمية">
+            <button type="button" data-qty="1" data-price="189" class="qty-btn rounded-xl border-2 border-navy-900 bg-gold-50 p-2.5 text-center transition">
+              <span class="block text-sm font-black text-navy-900">1 علبة</span>
+              <span class="block text-xs font-extrabold text-gold-600 mt-0.5">189 د.ل</span>
+              <span class="block text-[10px] text-navy-600/70 line-through">240 د.ل</span>
+            </button>
+            <button type="button" data-qty="2" data-price="290" class="qty-btn relative rounded-xl border-2 border-navy-900/15 bg-white p-2.5 text-center transition">
+              <span class="absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-gold-500 px-2 py-0.5 text-[10px] font-black text-navy-950">الأكثر طلباً</span>
+              <span class="block text-sm font-black text-navy-900">2 علب</span>
+              <span class="block text-xs font-extrabold text-gold-600 mt-0.5">290 د.ل</span>
+              <span class="block text-[10px] text-navy-600/70 line-through">380 د.ل</span>
+            </button>
+            <button type="button" data-qty="3" data-price="436" class="qty-btn rounded-xl border-2 border-navy-900/15 bg-white p-2.5 text-center transition">
+              <span class="block text-sm font-black text-navy-900">3 علب</span>
+              <span class="block text-xs font-extrabold text-gold-600 mt-0.5">436 د.ل</span>
+              <span class="block text-[10px] text-navy-600/70 line-through">560 د.ل</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. ORDER BUMP (CHECKED BY DEFAULT) -->
+        <label
+          for="orderBumpCheckbox"
+          id="orderBumpCard"
+          class="relative block cursor-pointer rounded-2xl border-2 border-dashed border-gold-500 bg-gradient-to-l from-gold-50 to-gold-100/80 p-3.5 transition shadow-sm"
+        >
+          <span class="inline-block rounded-full bg-navy-900 text-gold-300 text-[11px] font-extrabold px-2.5 py-0.5 mb-2">
+            🔥 عرض حصري قبل إتمام الطلب • وفر 88 د.ل
+          </span>
+          <div class="flex items-start gap-3">
+            <input
+              type="checkbox"
+              id="orderBumpCheckbox"
+              name="order_bump"
+              checked
+              class="mt-1 h-5 w-5 shrink-0 rounded border-gold-600 accent-emerald-600 cursor-pointer"
+            />
+            <img
+              src="images/arencia-1.jpg"
+              alt="علبة أرينسيا إضافية"
+              class="w-12 h-12 rounded-lg object-cover border border-gold-400/60 shrink-0"
+            />
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm sm:text-base font-black text-navy-900">زيد علبة ثانية بتخفيض</span>
+                <span class="text-sm font-black text-emerald-700 whitespace-nowrap">+101 د.ل</span>
+              </div>
+              <p class="text-xs font-semibold text-navy-700 mt-0.5 leading-snug">
+                أضف علبة أرينسيا إضافية بـ <span class="font-black text-navy-900">101 د.ل</span> فقط بدل <span class="line-through text-navy-600/70">189 د.ل</span> (الإجمالي علبتين بـ 290 د.ل).
+              </p>
+            </div>
+          </div>
+        </label>
+
+        <!-- Order Summary -->
+        <div class="rounded-xl bg-navy-50 border border-navy-900/10 p-3.5 space-y-2 text-sm">
+          <div class="flex items-center justify-between text-navy-700 font-semibold">
+            <span>الكمية الأساسية (<span id="summaryBaseQty">1 علبة</span>)</span>
+            <span id="summaryBasePrice">189 د.ل</span>
+          </div>
+          <div id="summaryBumpRow" class="flex items-center justify-between text-emerald-700 font-bold">
+            <span>+ زيد علبة ثانية بتخفيض</span>
+            <span>101 د.ل <s class="text-xs text-navy-600/60 font-normal">189 د.ل</s></span>
+          </div>
+          <div class="flex items-center justify-between text-navy-700 font-semibold">
+            <span>التوصيل (24-48 ساعة)</span>
+            <span class="text-emerald-700 font-bold">الدفع عند الاستلام</span>
+          </div>
+          <div class="gold-divider my-1"></div>
+          <div class="flex items-center justify-between text-base sm:text-lg font-black text-navy-900">
+            <span>الإجمالي (<span id="summaryTotalItems">2 علب</span>)</span>
+            <span id="summaryTotalPrice" class="text-xl text-navy-900">290 د.ل</span>
+          </div>
+        </div>
+
+        <!-- Inline Validation / Error Banner -->
+        <div id="formError" role="alert" class="hidden rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-sm font-bold text-red-700 text-center"></div>
+
+        <!-- BIG GREEN SUBMIT BUTTON -->
+        <button
+          type="submit"
+          id="submitBtn"
+          class="btn-cod-pulse w-full min-h-[58px] rounded-xl bg-gradient-to-b from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white text-lg font-black tracking-wide px-4 py-3.5 transition flex items-center justify-center gap-2"
+        >
+          <span>اطلب الآن - الدفع عند الاستلام</span>
+        </button>
+
+        <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] sm:text-xs font-bold text-navy-700 pt-1">
+          <span>🔒 بياناتك محمية</span>
+          <span>🚚 توصيل 24-48 ساعة</span>
+          <span>✓ فحص قبل الدفع</span>
+        </div>
+      </form>
     </section>
 
-    <!-- Description + affiches -->
-    <section class="block alt">
-      <h2 data-i18n="description"></h2>
-      <ul class="benefits" id="avantages"></ul>
-      <p class="desc" id="description"></p>
-      <div class="affiches" id="affiches"></div>
-    </section>
+    <!-- 3 BENEFIT CARDS (NAVY + GOLD) -->
+    <section aria-label="فوائد سيروم أرينسيا" class="mt-8">
+      <div class="text-center mb-4">
+        <span class="inline-block text-xs font-extrabold text-gold-600 uppercase tracking-wider">لماذا سيروم أرينسيا؟</span>
+        <h2 class="text-xl font-black text-navy-900 mt-1">3 أسباب تجعله الأول في روتينك اليومي</h2>
+      </div>
 
+      <div class="grid grid-cols-1 gap-3">
+        <article class="rounded-2xl bg-white border border-navy-900/10 border-r-4 border-r-gold-500 p-4 shadow-sm flex items-start gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center text-xl shrink-0">✨</div>
+          <div>
+            <h3 class="text-base font-black text-navy-900">تفتيح وتوحيد لون البشرة</h3>
+            <p class="text-sm text-navy-700 mt-1 leading-relaxed">يجمع بين فيتامين C والجلوتاثيون لتقليل التصبغات وآثار الحبوب ومنح وجهك إشراقة صافية وطبيعية.</p>
+          </div>
+        </article>
 
-    <section class="block alt">
-      <h2 data-i18n="faq"></h2>
-      <div id="faq"></div>
-      <div class="guarantees">
-        <div>🚚<br /><span data-i18n="g1"></span></div>
-        <div>💵<br /><span data-i18n="g2"></span></div>
-        <div>↩️<br /><span data-i18n="g3"></span></div>
+        <article class="rounded-2xl bg-white border border-navy-900/10 border-r-4 border-r-gold-500 p-4 shadow-sm flex items-start gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center text-xl shrink-0">💧</div>
+          <div>
+            <h3 class="text-base font-black text-navy-900">ترطيب عميق وامتصاص فوري</h3>
+            <p class="text-sm text-navy-700 mt-1 leading-relaxed">تركيبة كورية خفيفة لا تسد المسام ولا تترك أي ملمس دهني، مناسبة للبشرة الدهنية والمختلطة والحساسة.</p>
+          </div>
+        </article>
+
+        <article class="rounded-2xl bg-white border border-navy-900/10 border-r-4 border-r-gold-500 p-4 shadow-sm flex items-start gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center text-xl shrink-0">🚚</div>
+          <div>
+            <h3 class="text-base font-black text-navy-900">توصيل سريع 24-48 ساعة ودفع عند الاستلام</h3>
+            <p class="text-sm text-navy-700 mt-1 leading-relaxed">نوصّل لجميع المدن الليبية حتى باب بيتك، ولا تدفع ديناراً واحداً إلا بعد استلام الطلبية.</p>
+          </div>
+        </article>
       </div>
     </section>
+
+    <!-- PRODUCT INFOGRAPHIC GALLERY -->
+    <section aria-label="صور وفوائد المنتج" class="mt-8 space-y-3">
+      <div class="rounded-2xl overflow-hidden border border-gold-500/35 shadow-sm bg-navy-900">
+        <img src="images/arencia-1.jpg" alt="سيروم أرينسيا بفيتامين C والجلوتاثيون" loading="lazy" class="w-full h-auto block" />
+      </div>
+      <div class="rounded-2xl overflow-hidden border border-gold-500/35 shadow-sm bg-navy-900">
+        <img src="images/arencia-2.jpg" alt="فوائد سيروم أرينسيا وطريقة الاستخدام" loading="lazy" class="w-full h-auto block" />
+      </div>
+      <div class="rounded-2xl overflow-hidden border border-gold-500/35 shadow-sm bg-navy-900">
+        <img src="images/arencia-3.jpg" alt="مواصفات سيروم أرينسيا الكوري الأصلي" loading="lazy" class="w-full h-auto block" />
+      </div>
+
+      <a href="#checkoutSection" class="block w-full text-center rounded-xl bg-gradient-to-b from-emerald-500 to-emerald-600 text-white font-black text-base py-3.5 px-4 shadow-ctaGlow">
+        اطلب الآن - الدفع عند الاستلام
+      </a>
+    </section>
+
+    <!-- REVIEWS WITH LIBYAN NAMES -->
+    <section aria-label="آراء العملاء في ليبيا" class="mt-9">
+      <div class="rounded-2xl bg-navy-900 text-white p-4 mb-4 border border-gold-500/45 flex items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold text-gold-300">تجارب حقيقية في ليبيا</span>
+          <h2 class="text-lg font-black text-white">آراء عملائنا</h2>
+        </div>
+        <div class="text-left">
+          <div class="text-gold-400 text-base leading-none">★★★★★</div>
+          <span class="text-xs text-navy-100 font-bold">4.9 / 5 (+1,400 طلب)</span>
+        </div>
+      </div>
+
+      <div id="reviewsGrid" class="space-y-3"></div>
+    </section>
+
+    <!-- FAQ ACCORDION -->
+    <section aria-label="الأسئلة الشائعة" class="mt-9">
+      <div class="text-center mb-4">
+        <span class="text-xs font-extrabold text-gold-600">كل ما تحتاج معرفته</span>
+        <h2 class="text-xl font-black text-navy-900 mt-0.5">الأسئلة الشائعة</h2>
+      </div>
+      <div id="faqList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="mt-10 pt-5 border-t border-navy-900/15 text-center text-xs text-navy-700 space-y-1">
+      <p class="font-extrabold text-navy-900">Arencia Skincare Libya — الدفع عند الاستلام</p>
+      <p>© <span id="footerYear">2026</span> جميع الحقوق محفوظة</p>
+    </footer>
   </main>
 
-  <footer class="footer">© <span id="year"></span> <span id="footName"></span> — <span data-i18n="rights"></span></footer>
+  <!-- Sticky Mobile Bottom CTA -->
+  <div id="stickyBar" class="fixed bottom-0 inset-x-0 z-40 bg-navy-950/95 backdrop-blur-md border-t border-gold-500/45 px-3 py-2.5 transition-transform duration-200 translate-y-full">
+    <div class="max-w-[520px] mx-auto flex items-center justify-between gap-3">
+      <div class="text-white">
+        <span class="block text-[11px] text-gold-300 font-bold">الدفع عند الاستلام</span>
+        <span id="stickyTotal" class="text-base font-black text-white">290 د.ل</span>
+      </div>
+      <a href="#checkoutSection" class="flex-1 max-w-[260px] text-center rounded-xl bg-gradient-to-b from-emerald-500 to-emerald-600 text-white font-black text-sm py-3 px-3 shadow-ctaGlow">
+        اطلب الآن - الدفع عند الاستلام
+      </a>
+    </div>
+  </div>
 
-  <a href="#orderForm" class="sticky-cta" id="stickyCta" data-i18n="sticky"></a>
-  <a class="wa" id="waBtn" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
+  <!-- Hidden iframe backup for strict Facebook In-App Browser / AdBlock environments -->
+  <iframe name="sheet_backup_iframe" id="sheet_backup_iframe" class="hidden" title="backup"></iframe>
 
-  <script src="app.js?v=3"></script>
+  <script src="funnel.js?v=1"></script>
 </body>
 </html>

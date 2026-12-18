@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: "Cairo", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: #F4F7FB;
+    color: #0B1B32;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  input, select, button {
+    font-family: inherit;
+  }
+}
+
+@keyframes pulseCta {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 12px 28px -4px rgba(22, 163, 74, 0.42);
+  }
+  50% {
+    transform: scale(1.015);
+    box-shadow: 0 16px 34px -4px rgba(22, 163, 74, 0.56);
+  }
+}
+
+.btn-cod-pulse {
+  animation: pulseCta 2.1s ease-in-out infinite;
+}
+
+.btn-cod-pulse:disabled {
+  animation: none;
+  opacity: 0.72;
+  cursor: wait;
+}
+
+.gold-divider {
+  background: linear-gradient(90deg, transparent, #D4AF37, transparent);
+  height: 1px;
+}
+
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+details[open] .faq-chevron {
+  transform: rotate(180deg);
+}

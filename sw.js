@@ -1,6 +1,6 @@
 // Service worker de l'app admin Arencia (GitHub Pages).
 // Garde seulement la coquille de l'admin. Les appels au serveur (Google Apps Script) ne passent jamais par le cache.
-const CACHE = "arencia-admin-v5";
+const CACHE = "arencia-admin-v6";
 const BASE = new URL("./", self.location).pathname;
 const SHELL = ["admin.html", "config.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"].map((f) => BASE + f);
 
@@ -16,11 +16,11 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return; // Apps Script, Facebook… : toujours le réseau
   if (!SHELL.includes(url.pathname)) return;   // la boutique n'est pas concernée
-  if (url.pathname === BASE + "admin.html") {
+  if (url.pathname === BASE + "admin.html" || url.pathname === BASE + "config.js") {
     e.respondWith(fetch(req, { cache: "no-store" }).then((res) => {
-      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(BASE + "admin.html", copy)); }
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(url.pathname, copy)); }
       return res;
-    }).catch(() => caches.match(BASE + "admin.html")));
+    }).catch(() => caches.match(url.pathname)));
     return;
   }
   e.respondWith(caches.match(req).then((hit) => {
