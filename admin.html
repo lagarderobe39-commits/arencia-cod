@@ -949,6 +949,12 @@
     try { const j = await api("POST", { action, ip, phone, note }); data.blocklist = j.blocklist; renderOrders(); toast(action === "block" ? "⛔ Bloqué" : "✔ Débloqué"); }
     catch (e) { toast("❌ " + e.message); }
   }
+  const fmtProductCell = (raw) => {
+    const s = String(raw || "");
+    const m = s.match(/^\[([^\]]+)\]\s*(.+)$/);
+    if (m) return `<div><span class="pill" style="margin-bottom:3px">⚡ ${esc(m[1])}</span></div><b>${esc(m[2])}</b>`;
+    return esc(s);
+  };
   function renderOrders() {
     renderBlock();
     buildHistory();
@@ -963,7 +969,7 @@
         <td><b>${esc(r["ID"])}</b><div class="sub">${esc(r["Date"])}</div></td>
         <td data-l="Client"><b>${esc(r["Nom"])}</b> ${histBadge(r)}<div class="sub" dir="ltr">${esc(r["Téléphone"])} ${r["Doublon"] ? `<span class="dup">doublon</span>` : ""}${r["Suspect"] ? ` <span class="dup" title="Plus de 5 commandes en 1 h depuis cette IP">⚠️ suspect</span>` : ""}${isBl(r) ? ` <span class="dup">⛔ bloqué</span>` : ""}</div>${r["IP"] ? `<div class="ip" dir="ltr">IP ${esc(r["IP"])}</div>` : ""}</td>
         <td data-l="Ville / Adresse">${esc(r["Ville"])}<div class="sub">${esc(r["Adresse"])}</div></td>
-        <td data-l="Produit">${esc(r["Produit"])}<div class="sub">x${esc(r["Quantité"])}</div></td>
+        <td data-l="Produit">${fmtProductCell(r["Produit"])}<div class="sub">x${esc(r["Quantité"])}</div></td>
         <td class="num" data-l="Total">${money(num(r["Total"]))}</td>
         <td data-l="Statut">${statusSelect(ORDER_ST, r["Statut"], i)}${r["Notes"] ? `<div class="sub">📝 ${esc(r["Notes"])}</div>` : ""}${+r["Tentatives"] ? `<div class="sub">📵 ${r["Tentatives"]} appel(s) sans réponse</div>` : ""}${r["Rappel"] && r["Statut"] === "Reporté" ? `<div class="sub">⏰ ${esc(r["Rappel"])}</div>` : ""}${capiBadge(r)}${waSentTag(r)}</td>
         <td data-l="Source">${esc(r["Source"] || "direct")}<div class="sub">${esc(r["Campagne"])}</div></td>
@@ -988,7 +994,7 @@
         <td>${esc(r["Date"])}<div class="sub">vu : ${esc(r["Dernière activité"])}</div></td>
         <td><b>${esc(r["Nom"] || "—")}</b><div class="sub" dir="ltr">${esc(r["Téléphone"])}</div></td>
         <td>${esc(r["Ville"] || "—")}<div class="sub">${esc(r["Adresse"])}</div></td>
-        <td>${esc(r["Produit"])} x${esc(r["Quantité"])}<div class="sub">${money(num(r["Total"]))}</div></td>
+        <td>${fmtProductCell(r["Produit"])} <span class="sub">x${esc(r["Quantité"])}</span><div class="sub">${money(num(r["Total"]))}</div></td>
         <td>${statusSelect(AB_ST, r["Statut"], i)}</td>
         <td class="num">${esc(r["Relances"] || 0)}</td>
         <td>${esc(r["Source"] || "direct")}</td>

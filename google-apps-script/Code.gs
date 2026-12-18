@@ -31,7 +31,8 @@ function handleRequest(p) {
       "Timestamp", "Type", "OrderID", "Name", "Phone", "City",
       "Product", "Quantity", "OrderBump", "Total_LYD",
       "Source", "Campaign", "Ad", "AdSet", "Placement",
-      "Session", "FBP", "FBC", "URL", "UserAgent"
+      "Session", "FBP", "FBC", "URL", "UserAgent",
+      "FunnelName", "ProductName"
     ]);
   }
 
@@ -55,7 +56,9 @@ function handleRequest(p) {
     p.fbp || "",
     p.fbc || "",
     p.url || "",
-    p.ua || ""
+    p.ua || "",
+    p.funnel_name || p.funnel || "",
+    p.product_name || p.product || p.produit || ""
   ]);
 
   return ContentService
