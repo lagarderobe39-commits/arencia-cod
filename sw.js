@@ -1,6 +1,6 @@
 // Service worker de l'app admin Auraly / Arencia (GitHub Pages).
 // Garde seulement la coquille de l'admin. Les appels au serveur (Google Apps Script / Nawris) ne passent jamais par le cache.
-const CACHE = "arencia-admin-v7";
+const CACHE = "arencia-admin-v8";
 const BASE = new URL("./", self.location).pathname;
 const SHELL = ["admin.html", "config.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"].map((f) => BASE + f);
 
@@ -51,6 +51,22 @@ self.addEventListener("fetch", (e) => {
         })
         .catch(() => hit);
       return hit || net;
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const targetTab = (e.notification.data && e.notification.data.tab) || "orders";
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if (c.url.includes("admin.html")) {
+          c.postMessage({ type: "OPEN_TAB", tab: targetTab });
+          return c.focus();
+        }
+      }
+      return self.clients.openWindow(BASE + "admin.html");
     })
   );
 });

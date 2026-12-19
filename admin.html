@@ -1073,6 +1073,124 @@
       background: #FFFDF9;
     }
 
+    /* ---- Live Notification Center ---- */
+    .notif-wrap { position: relative; flex: none; }
+    .notif-btn { position: relative; padding: 8px 11px !important; }
+    .notif-dot {
+      position: absolute;
+      top: -5px;
+      inset-inline-start: -5px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 99px;
+      background: #E11D48;
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      border: 2px solid #FFFDF9;
+      box-shadow: 0 2px 8px rgba(225,29,72,.38);
+      line-height: 1;
+    }
+    .notif-pop {
+      position: absolute;
+      top: calc(100% + 10px);
+      inset-inline-end: 0;
+      width: min(370px, calc(100vw - 24px));
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      box-shadow: var(--shadow-lg);
+      z-index: 60;
+      overflow: hidden;
+      color: var(--txt);
+    }
+    .notif-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .notif-head b { font-size: 14px; font-weight: 900; color: var(--espr); display: block; line-height: 1.2; }
+    .notif-head small { display: block; font-size: 11px; font-weight: 700; color: var(--txt-3); margin-top: 2px; }
+    .notif-head-acts { display: flex; align-items: center; gap: 5px; flex: none; }
+    .nf-mini {
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--espr2);
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all .14s ease;
+    }
+    .nf-mini:hover { background: var(--gold-bg); border-color: var(--gold); }
+    .notif-perm-bar {
+      padding: 10px 14px;
+      background: #FFFBF0;
+      border-bottom: 1px solid #ECD59E;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #6B440C;
+    }
+    .notif-perm-bar .btn { padding: 6px 11px !important; font-size: 12px !important; border-radius: 9px !important; }
+    .notif-list { max-height: 320px; overflow-y: auto; }
+    .notif-empty { padding: 28px 16px; text-align: center; font-size: 12.5px; font-weight: 700; color: var(--txt-3); }
+    .notif-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 14px;
+      border: 0;
+      border-bottom: 1px solid #F0E7DB;
+      cursor: pointer;
+      text-align: start;
+      width: 100%;
+      background: transparent;
+      transition: background .14s ease;
+    }
+    .notif-item:last-child { border-bottom: 0; }
+    .notif-item.unread { background: #FFFBF0; box-shadow: inset -3px 0 0 var(--gold); }
+    .notif-item:hover { background: #FCF6EC; }
+    .notif-ic {
+      width: 34px;
+      height: 34px;
+      flex: none;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 16px;
+    }
+    .notif-body { min-width: 0; flex: 1; }
+    .notif-body b { display: block; font-size: 12.5px; font-weight: 800; color: var(--espr); line-height: 1.3; }
+    .notif-body p { margin: 2px 0 0; font-size: 12px; color: var(--txt-2); line-height: 1.4; }
+    .notif-body time { display: block; margin-top: 3px; font-size: 10.5px; color: var(--txt-3); font-weight: 700; }
+    .notif-foot {
+      padding: 10px 14px;
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--txt-2);
+    }
+
     /* ---- Responsive Tablet / Mobile Native PWA Shell ---- */
     @media (max-width: 960px) {
       .erp-shell { display: block !important; }
@@ -1112,6 +1230,7 @@
       .store-subtabs { width: 100%; overflow-x: auto; flex-wrap: nowrap; }
       .store-subtabs button { white-space: nowrap; flex: 0 0 auto; padding: 6px 9px; font-size: 11.5px; }
       #storeFrame { height: calc(100vh - 220px); min-height: 520px; }
+      .notif-pop { position: fixed; top: calc(62px + env(safe-area-inset-top)); left: 12px; right: 12px; width: auto; }
       .erp-side .tabs {
         position: fixed !important;
         bottom: 0 !important; left: 0 !important; right: 0 !important; top: auto !important;
@@ -1225,6 +1344,33 @@
         <span class="sp"></span>
         <span class="sync-pill"><span class="sync-dot"></span><span id="lastSync">جاري المزامنة…</span></span>
         <button class="tb-btn hide-mob" type="button" data-act="tab:resend">♻️ إعادة الإرسال</button>
+        <div class="notif-wrap">
+          <button class="tb-btn notif-btn" type="button" id="notifBellBtn" title="مركز الإشعارات" aria-label="مركز الإشعارات">🔔<span class="notif-dot" id="notifBadge" hidden>0</span></button>
+          <div class="notif-pop" id="notifPop" hidden>
+            <div class="notif-head">
+              <div>
+                <b>🔔 مركز الإشعارات</b>
+                <small id="notifPermState">غير مفعّلة بعد</small>
+              </div>
+              <div class="notif-head-acts">
+                <button type="button" class="nf-mini" id="notifSoundBtn" title="تشغيل/كتم الصوت">🔊</button>
+                <button type="button" class="nf-mini" id="notifTestBtn">تجربة</button>
+                <button type="button" class="nf-mini" id="notifClearBtn">مسح</button>
+              </div>
+            </div>
+            <div class="notif-perm-bar" id="notifPermBar">
+              <span>فعّل إشعارات الجهاز للطلبيات الجديدة</span>
+              <button type="button" class="btn" id="notifEnableBtn">🔔 تفعيل إشعارات الجهاز</button>
+            </div>
+            <div class="notif-list" id="notifList">
+              <div class="notif-empty">لا توجد إشعارات جديدة حالياً</div>
+            </div>
+            <div class="notif-foot">
+              <span>لما التطبيق مغلق تماماً: استخدم Telegram</span>
+              <button type="button" class="nf-mini" id="notifGoSetBtn">الإعدادات ⚙️</button>
+            </div>
+          </div>
+        </div>
         <button class="tb-btn primary" id="refreshBtn" title="تحديث البيانات">↻ تحديث</button>
       </header>
       <div id="offlineBanner" class="offbar" hidden>📡 وضع عدم الاتصال — يتم عرض الواجهة المحفوظة. أعد الاتصال لمزامنة الطلبيات والنورس.</div>
@@ -1490,11 +1636,269 @@
         if (/incorrect/.test(e.message)) { localStorage.removeItem("cod_admin"); cfg = null; showLogin(); $("lErr").textContent = "Session expirée, reconnectez-vous."; $("lErr").hidden = false; return; }
         toast("Erreur de synchronisation : " + e.message);
       }
+      checkLiveAlerts();
     }
     $("lastSync").textContent = "Synchro " + new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
     render();
   }
-  setInterval(() => { if (!$("appView").hidden && !demo && document.visibilityState === "visible") load(); }, 60000);
+  setInterval(() => { if (!$("appView").hidden && !demo && document.visibilityState === "visible") load(); }, 30000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !$("appView").hidden && !demo) load(); });
+  window.addEventListener("storage", (e) => { if (e.key && e.key.includes("orders") && !$("appView").hidden && !demo) setTimeout(load, 1500); });
+  if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", (e) => { if (e.data && e.data.type === "OPEN_TAB" && e.data.tab) goTab(e.data.tab); });
+
+  // =================== مركز الإشعارات المباشر ===================
+  const NOTIF_ITEMS_KEY = "erp_notif_items_v1";
+  const NOTIF_PREFS_KEY = "erp_notif_prefs_v1";
+  const notifState = { hydrated: false, orders: new Set(), abandons: new Set(), due: new Set(), readyTk: new Set(), readyHydrated: false };
+  let notifCtx = null;
+
+  function loadNotifItems() {
+    try { return JSON.parse(localStorage.getItem(NOTIF_ITEMS_KEY) || "[]"); } catch { return []; }
+  }
+  function saveNotifItems(items) {
+    try { localStorage.setItem(NOTIF_ITEMS_KEY, JSON.stringify(items.slice(0, 35))); } catch {}
+  }
+  function getNotifPrefs() {
+    try { return { sound: true, ...JSON.parse(localStorage.getItem(NOTIF_PREFS_KEY) || "{}") }; } catch { return { sound: true }; }
+  }
+  function saveNotifPrefs(p) {
+    try { localStorage.setItem(NOTIF_PREFS_KEY, JSON.stringify(p)); } catch {}
+  }
+  function playNotifSound(kind) {
+    if (!getNotifPrefs().sound) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!notifCtx) notifCtx = new AC();
+      if (notifCtx.state === "suspended") notifCtx.resume().catch(() => {});
+      const notes = kind === "order" ? [880, 1175, 1568] : [660, 880];
+      const now = notifCtx.currentTime;
+      notes.forEach((freq, i) => {
+        const osc = notifCtx.createOscillator();
+        const gain = notifCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + i * 0.11);
+        gain.gain.setValueAtTime(0.0001, now + i * 0.11);
+        gain.gain.exponentialRampToValueAtTime(0.14, now + i * 0.11 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.11 + 0.24);
+        osc.connect(gain);
+        gain.connect(notifCtx.destination);
+        osc.start(now + i * 0.11);
+        osc.stop(now + i * 0.11 + 0.26);
+      });
+    } catch {}
+  }
+  function pushSystemNotif(title, body, targetTab) {
+    try { navigator.vibrate?.([140, 70, 140]); } catch {}
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    const opts = { body: body || "", icon: "icons/icon-192.png", badge: "icons/icon-192.png", dir: "rtl", lang: "ar", tag: "erp-" + (targetTab || "orders") + "-" + Date.now(), vibrate: [160, 80, 160], data: { tab: targetTab || "orders" } };
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.ready
+        .then((reg) => reg.showNotification(title, opts))
+        .catch(() => { try { new Notification(title, opts); } catch {} });
+    } else {
+      try { new Notification(title, opts); } catch {}
+    }
+  }
+  function fmtNotifTime(iso) {
+    const d = new Date(iso);
+    if (isNaN(d)) return "";
+    return d.toLocaleTimeString("ar-LY", { hour: "2-digit", minute: "2-digit" });
+  }
+  function updateNotifUi() {
+    const items = loadNotifItems();
+    const unread = items.filter((x) => !x.read).length;
+    const badge = $("notifBadge");
+    if (badge) {
+      badge.hidden = unread <= 0;
+      badge.textContent = unread > 99 ? "99+" : String(unread);
+    }
+    try {
+      if (unread > 0) navigator.setAppBadge?.(unread);
+      else navigator.clearAppBadge?.();
+    } catch {}
+    const prefs = getNotifPrefs();
+    if ($("notifSoundBtn")) $("notifSoundBtn").textContent = prefs.sound ? "🔊" : "🔇";
+    const permSupported = typeof window !== "undefined" && "Notification" in window;
+    const perm = permSupported ? Notification.permission : "unsupported";
+    if ($("notifPermState")) {
+      $("notifPermState").textContent =
+        perm === "granted" ? "مفعّلة على الجهاز ✓" :
+        perm === "denied" ? "محظورة في إعدادات المتصفح" :
+        perm === "default" ? "غير مفعّلة بعد" :
+        "غير مدعومة في هذا المتصفح";
+    }
+    if ($("notifPermBar")) $("notifPermBar").hidden = perm === "granted" || perm === "unsupported";
+    if ($("notifEnableBtn")) $("notifEnableBtn").hidden = perm === "denied";
+    const listEl = $("notifList");
+    if (!listEl) return;
+    if (!items.length) {
+      listEl.innerHTML = `<div class="notif-empty">لا توجد إشعارات جديدة حالياً</div>`;
+      return;
+    }
+    listEl.innerHTML = items.map((x, idx) => `
+      <button type="button" class="notif-item ${x.read ? "" : "unread"}" data-nidx="${idx}">
+        <span class="notif-ic">${esc(x.icon || "🔔")}</span>
+        <span class="notif-body">
+          <b>${esc(x.title || "")}</b>
+          ${x.body ? `<p>${esc(x.body)}</p>` : ""}
+          <time>${esc(fmtNotifTime(x.at))}</time>
+        </span>
+      </button>`).join("");
+    listEl.querySelectorAll(".notif-item").forEach((btn) => {
+      btn.onclick = () => {
+        const i = +btn.dataset.nidx;
+        const arr = loadNotifItems();
+        if (arr[i]) {
+          arr[i].read = true;
+          saveNotifItems(arr);
+          const targetTab = arr[i].tab || "orders";
+          if ($("notifPop")) $("notifPop").hidden = true;
+          updateNotifUi();
+          goTab(targetTab);
+        }
+      };
+    });
+  }
+  function addNotif({ title, body, tab: targetTab = "orders", icon = "🔔", soundKind = "soft", silentSystem = false }) {
+    const items = loadNotifItems();
+    items.unshift({ title, body: body || "", tab: targetTab, icon, at: new Date().toISOString(), read: false });
+    saveNotifItems(items);
+    updateNotifUi();
+    playNotifSound(soundKind);
+    if (!silentSystem) pushSystemNotif(title, body, targetTab);
+  }
+  function checkLiveAlerts() {
+    const orders = (data.orders || []).filter((o) => o["Statut"] !== "Supprimé");
+    const abandons = data.abandons || [];
+    const dueList = (typeof queueItems === "function" ? queueItems().now : []).filter((x) => x.due);
+    if (!notifState.hydrated) {
+      orders.forEach((o) => notifState.orders.add(o._key));
+      abandons.forEach((a) => notifState.abandons.add(a._key));
+      dueList.forEach((q) => notifState.due.add(q._key));
+      notifState.hydrated = true;
+      return;
+    }
+    const newOrders = orders.filter((o) => !notifState.orders.has(o._key));
+    const newAbandons = abandons.filter((a) => !notifState.abandons.has(a._key));
+    const newDue = dueList.filter((q) => !notifState.due.has(q._key));
+    orders.forEach((o) => notifState.orders.add(o._key));
+    abandons.forEach((a) => notifState.abandons.add(a._key));
+    dueList.forEach((q) => notifState.due.add(q._key));
+
+    if (newOrders.length === 1) {
+      const o = newOrders[0];
+      addNotif({
+        title: "🛒 طلبية جديدة — " + (o["Nom"] || "زبون"),
+        body: [o["Ville"], o["Produit"], money(o["Total"])].filter(Boolean).join(" · "),
+        tab: "orders",
+        icon: "🛒",
+        soundKind: "order",
+      });
+    } else if (newOrders.length > 1) {
+      const o = newOrders[0];
+      addNotif({
+        title: `🛒 ${newOrders.length} طلبيات جديدة`,
+        body: `${o["Nom"] || "زبون"}${o["Ville"] ? " (" + o["Ville"] + ")" : ""} و${newOrders.length - 1} أخرى`,
+        tab: "orders",
+        icon: "🛒",
+        soundKind: "order",
+      });
+    }
+    if (newAbandons.length) {
+      const a = newAbandons[0];
+      addNotif({
+        title: newAbandons.length === 1 ? "⏳ سلة متروكة جديدة" : `⏳ ${newAbandons.length} سلات متروكة جديدة`,
+        body: [a["Nom"] || a["Téléphone"] || "زبون", a["Ville"], a["Produit"]].filter(Boolean).join(" · "),
+        tab: "abandon",
+        icon: "⏳",
+        soundKind: "soft",
+      });
+    }
+    if (newDue.length) {
+      const q = newDue[0];
+      addNotif({
+        title: newDue.length === 1 ? "📞 موعد اتصال مستحق الآن" : `📞 ${newDue.length} اتصالات مستحقة الآن`,
+        body: [q["Nom"] || "زبون", q["Ville"], q["Téléphone"]].filter(Boolean).join(" · "),
+        tab: "queue",
+        icon: "📞",
+        soundKind: "soft",
+      });
+    }
+  }
+  if ($("notifBellBtn")) {
+    $("notifBellBtn").onclick = (e) => {
+      e.stopPropagation();
+      const pop = $("notifPop");
+      if (!pop) return;
+      const willOpen = pop.hidden;
+      pop.hidden = !willOpen;
+      if (willOpen) {
+        const items = loadNotifItems().map((x) => ({ ...x, read: true }));
+        saveNotifItems(items);
+        updateNotifUi();
+      }
+    };
+  }
+  document.addEventListener("click", (e) => {
+    const pop = $("notifPop");
+    if (!pop || pop.hidden) return;
+    if (!e.target.closest(".notif-wrap")) pop.hidden = true;
+  });
+  if ($("notifEnableBtn")) {
+    $("notifEnableBtn").onclick = async () => {
+      if (!("Notification" in window)) return toast("الإشعارات غير مدعومة في هذا المتصفح");
+      try {
+        const res = await Notification.requestPermission();
+        playNotifSound("soft");
+        updateNotifUi();
+        if (res === "granted") {
+          toast("🔔 تم تفعيل إشعارات الجهاز بنجاح");
+          pushSystemNotif("🔔 تم تفعيل إشعارات Auraly ERP", "ستصلك تنبيهات الطلبيات الجديدة فوراً.", "orders");
+        } else if (res === "denied") {
+          toast("تم حظر الإشعارات — يمكنك تفعيلها من إعدادات المتصفح");
+        }
+      } catch (err) {
+        toast("❌ " + err.message);
+      }
+    };
+  }
+  if ($("notifSoundBtn")) {
+    $("notifSoundBtn").onclick = () => {
+      const p = getNotifPrefs();
+      p.sound = !p.sound;
+      saveNotifPrefs(p);
+      if (p.sound) playNotifSound("soft");
+      updateNotifUi();
+      toast(p.sound ? "🔊 تم تشغيل صوت الإشعارات" : "🔇 تم كتم صوت الإشعارات");
+    };
+  }
+  if ($("notifTestBtn")) {
+    $("notifTestBtn").onclick = () => {
+      addNotif({
+        title: "🔔 الإشعارات شغّالة بنجاح!",
+        body: "ستصلك تنبيهات الطلبيات الجديدة والسلات وتذاكر النورس مع صوت وإشعار الجهاز.",
+        tab: "orders",
+        icon: "🔔",
+        soundKind: "order",
+      });
+      toast("🔔 تم إرسال إشعار تجريبي");
+    };
+  }
+  if ($("notifClearBtn")) {
+    $("notifClearBtn").onclick = () => {
+      saveNotifItems([]);
+      updateNotifUi();
+      toast("🧹 تم مسح الإشعارات");
+    };
+  }
+  if ($("notifGoSetBtn")) {
+    $("notifGoSetBtn").onclick = () => {
+      if ($("notifPop")) $("notifPop").hidden = true;
+      goTab("settings");
+    };
+  }
+  updateNotifUi();
 
   // Écriture dans la plateforme
   const FIELD = { "Statut": "statut", "Notes": "notes", "Relances": "relances" };
@@ -2708,6 +3112,7 @@
           nextWatch = nextWatch.filter((w) => w.code !== x.code);
           rsAddAutoLog(`🤖 تم فتح التذكرة تلقائياً للطرد #${x.code} (${x.city || ""})`);
           toast(`🤖 تذكرة مفتوحة تلقائياً #${x.code}`);
+          addNotif({ title: `🤖 تذكرة مفتوحة تلقائياً #${x.code}`, body: (x.city || "") + (x.name ? " — " + x.name : ""), tab: "resend", icon: "🎫", soundKind: "soft" });
         } catch (err) {
           rsAddAutoLog(`فشل مؤقت للتذكرة #${x.code}: ${err.message}`);
         }
@@ -2797,6 +3202,22 @@
       return { ...x, _dupCount: cnt, _mismatch: mismatch, _safeReady: safeReady };
     });
     const safeReadyList = enriched.filter((x) => x._safeReady);
+    if (!notifState.readyHydrated) {
+      safeReadyList.forEach((x) => notifState.readyTk.add(x.code));
+      notifState.readyHydrated = true;
+    } else {
+      const freshReady = safeReadyList.filter((x) => !notifState.readyTk.has(x.code));
+      safeReadyList.forEach((x) => notifState.readyTk.add(x.code));
+      if (freshReady.length) {
+        addNotif({
+          title: freshReady.length === 1 ? `🎫 تذكرة جاهزة للإرسال #${freshReady[0].code}` : `🎫 ${freshReady.length} تذاكر جاهزة للإرسال`,
+          body: [freshReady[0].name, freshReady[0].city].filter(Boolean).join(" · "),
+          tab: "resend",
+          icon: "🎫",
+          soundKind: "soft",
+        });
+      }
+    }
     const bulkBtn = isOwner() && safeReadyList.length
       ? `<button class="btn" id="rsSendAllReady">🎫 إرسال التذاكر الجاهزة السليمة (${safeReadyList.length})</button>`
       : "";
