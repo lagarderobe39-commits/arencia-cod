@@ -1015,6 +1015,61 @@
     .days div { border-radius: 8px 8px 0 0 !important; }
     .hb i { border-radius: 99px !important; height: 11px !important; }
 
+    /* ---- Embedded Skin Care Store Workspace ---- */
+    .store-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-xs);
+    }
+    .store-subtabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .store-subtabs button {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--espr2);
+      font-weight: 800;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+    .store-subtabs button:hover {
+      background: var(--gold-bg);
+      border-color: var(--gold);
+    }
+    .store-subtabs button.on {
+      background: linear-gradient(135deg, var(--espr3), var(--espr));
+      color: #FFFDF9;
+      border-color: transparent;
+      box-shadow: 0 3px 10px rgba(34,17,7,.18);
+    }
+    .store-frame-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    #storeFrame {
+      display: block;
+      width: 100%;
+      height: calc(100vh - 210px);
+      min-height: 640px;
+      border: 0;
+      background: #FFFDF9;
+    }
+
     /* ---- Responsive Tablet / Mobile Native PWA Shell ---- */
     @media (max-width: 960px) {
       .erp-shell { display: block !important; }
@@ -1050,6 +1105,10 @@
       .tile { min-height: 88px !important; padding: 12px !important; }
       .tile .n { font-size: 22px !important; padding-inline-end: 34px; }
       .tile .ic { width: 30px; height: 30px; font-size: 14px !important; inset-inline-end: 10px !important; top: 10px !important; }
+      .store-bar { padding: 8px; gap: 6px; }
+      .store-subtabs { width: 100%; overflow-x: auto; flex-wrap: nowrap; }
+      .store-subtabs button { white-space: nowrap; flex: 0 0 auto; }
+      #storeFrame { height: calc(100vh - 220px); min-height: 520px; }
       .erp-side .tabs {
         position: fixed !important;
         bottom: 0 !important; left: 0 !important; right: 0 !important; top: auto !important;
@@ -1128,6 +1187,7 @@
       <nav class="tabs" aria-label="التنقل الرئيسي">
         <div class="nav-grp">نظرة عامة</div>
         <button data-tab="home" class="on"><span class="ico">🏠</span><span class="full">الرئيسية</span><span class="short">الرئيسية</span></button>
+        <button data-tab="store"><span class="ico">🛍️</span><span class="full">متجر Skin Care</span><span class="short">المتجر</span></button>
         <button data-tab="dash" data-owner="1"><span class="ico">📊</span><span class="full">لوحة التحليلات</span><span class="short">التحليلات</span></button>
 
         <div class="nav-grp">العمليات والطلبيات</div>
@@ -1146,7 +1206,6 @@
 
       <div class="erp-side-foot">
         <span class="muted" id="whoami"></span>
-        <a class="ghost" href="https://oussamahrbch.github.io/funnel-builder/store" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:block;border-color:rgba(201,162,39,.5)!important;color:#F1DC92!important">🛍️ متجر Skin Care</a>
         <button class="ghost inst" id="installBtn">📲 تثبيت التطبيق</button>
         <button class="ghost" id="logoutBtn">تسجيل الخروج</button>
       </div>
@@ -1186,6 +1245,23 @@
       <div class="hsec"><h2>🚚 النورس <small id="hNwNote"></small></h2><div class="tiles" id="hNw"></div></div>
       <div class="hsec"><h2>📦 الستوك عند النورس <small id="hStNote"></small></h2><div class="tiles" id="hSt"></div></div>
       <div class="hsec"><h2>♻️ إعادة إرسال المرتجعات <small>راجع في الشركة + راجع في الفرع ← طلبيات آخر 24 ساعة</small></h2><div class="tiles" id="hRs"></div></div>
+    </section>
+
+    <section id="store" hidden>
+      <div class="store-bar">
+        <div class="store-subtabs" id="storeSubTabs">
+          <button type="button" class="on" data-surl="https://oussamahrbch.github.io/funnel-builder/?/store" data-clean="https://oussamahrbch.github.io/funnel-builder/store">🛍️ المتجر</button>
+          <button type="button" data-surl="https://oussamahrbch.github.io/funnel-builder/?/products" data-clean="https://oussamahrbch.github.io/funnel-builder/products">📦 المنتجات</button>
+          <button type="button" data-surl="https://oussamahrbch.github.io/funnel-builder/?/builder" data-clean="https://oussamahrbch.github.io/funnel-builder/builder">🎨 باني الفانيل</button>
+          <button type="button" data-surl="https://oussamahrbch.github.io/funnel-builder/" data-clean="https://oussamahrbch.github.io/funnel-builder/">🏠 لوحة المتجر</button>
+        </div>
+        <span class="sp"></span>
+        <button type="button" class="btn light" id="storeCopyBtn">📋 نسخ رابط المتجر</button>
+        <a class="btn light" id="storeOpenExt" href="https://oussamahrbch.github.io/funnel-builder/store" target="_blank" rel="noopener noreferrer" style="text-decoration:none">↗ فتح خارجياً</a>
+      </div>
+      <div class="store-frame-wrap">
+        <iframe id="storeFrame" title="متجر Skin Care" loading="lazy" allow="clipboard-write"></iframe>
+      </div>
     </section>
 
     <section id="resend" hidden>
@@ -1429,6 +1505,7 @@
   // ---------- Filtres ----------
   const TAB_META = {
     home: ["الرئيسية التنفيذية", "ملخص حي للطلبيات، الشحن، وإعادة إرسال المرتجعات"],
+    store: ["🛍️ متجر Skin Care", "إدارة المتجر، المنتجات، وباني الفانيل مباشرةً من داخل الـ ERP"],
     dash: ["لوحة التحليلات والأداء", "متابعة الطلبات اليومية، المدن، ومصادر الإعلانات"],
     queue: ["قائمة الاتصال الفوري", "الطلبيات الجاهزة للتأكيد والاتصال بالزبائن"],
     orders: ["إدارة الطلبيات", "مراجعة الطلبات، التحقق من الجاهزية، والإرسال للنورس"],
@@ -1446,15 +1523,44 @@
   document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => {
     tab = b.dataset.tab;
     document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b));
-    ["home", "resend", "dash", "queue", "orders", "nawris", "abandon", "profit", "settings"].forEach((id) => ($(id).hidden = id !== tab));
+    ["home", "store", "resend", "dash", "queue", "orders", "nawris", "abandon", "profit", "settings"].forEach((id) => ($(id).hidden = id !== tab));
+    const mainBar = document.querySelector("main > .bar");
+    if (mainBar) mainBar.hidden = tab === "store";
     $("search").hidden = $("statusFilter").hidden = $("csvBtn").hidden = !["orders", "abandon"].includes(tab);
-    $("period").hidden = ["home", "resend", "queue", "settings", "nawris"].includes(tab);
+    $("period").hidden = ["home", "store", "resend", "queue", "settings", "nawris"].includes(tab);
     $("addBtn").hidden = tab !== "orders";
     $("nwSyncBtn").hidden = tab !== "orders";
     $("statusFilter").innerHTML = `<option value="">Tous les statuts</option>` + (tab === "abandon" ? AB_ST : ORDER_ST).filter((s) => isOwner() || s !== "Supprimé").map((s) => `<option>${s}</option>`).join("");
     setPageMeta(tab);
     render();
   });
+  let storeLoaded = false;
+  let activeStoreCleanUrl = "https://oussamahrbch.github.io/funnel-builder/store";
+  function setStoreView(btn) {
+    if (!btn) return;
+    document.querySelectorAll("#storeSubTabs button").forEach((x) => x.classList.toggle("on", x === btn));
+    const frame = $("storeFrame");
+    if (frame && frame.src !== btn.dataset.surl) frame.src = btn.dataset.surl;
+    activeStoreCleanUrl = btn.dataset.clean || "https://oussamahrbch.github.io/funnel-builder/store";
+    if ($("storeOpenExt")) $("storeOpenExt").href = activeStoreCleanUrl;
+    storeLoaded = true;
+  }
+  function renderStore() {
+    if (!storeLoaded) setStoreView(document.querySelector("#storeSubTabs button.on"));
+  }
+  document.querySelectorAll("#storeSubTabs button").forEach((btn) => {
+    btn.onclick = () => setStoreView(btn);
+  });
+  if ($("storeCopyBtn")) {
+    $("storeCopyBtn").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(activeStoreCleanUrl);
+        toast("📋 تم نسخ الرابط: " + activeStoreCleanUrl);
+      } catch {
+        toast("🔗 " + activeStoreCleanUrl);
+      }
+    };
+  }
   $("period").onclick = (e) => {
     if (!e.target.dataset.p) return;
     period = +e.target.dataset.p;
@@ -1489,7 +1595,8 @@
     if (tab === "settings") { renderSettings(); if (isOwner()) asCall({}); }
     if (tab === "nawris") renderNw();
     if (tab === "home") renderHome();
-    $("period").hidden = ["home", "resend", "queue", "settings", "nawris"].includes(tab);
+    if (tab === "store") renderStore();
+    $("period").hidden = ["home", "store", "resend", "queue", "settings", "nawris"].includes(tab);
     if (tab === "resend") renderResend();
   }
 
@@ -2119,6 +2226,7 @@
           </div>
           <div class="hero-actions">
             <button type="button" class="hero-btn gold" data-act="tab:resend">♻️ إعادة الإرسال</button>
+            <button type="button" class="hero-btn" data-act="tab:store">🛍️ متجر Skin Care</button>
             <button type="button" class="hero-btn" data-act="tab:queue">📞 للاتصال (${q})</button>
             <button type="button" class="hero-btn" data-act="st:Nouveau">🛒 الجديدة (${by("Nouveau")})</button>
           </div>
