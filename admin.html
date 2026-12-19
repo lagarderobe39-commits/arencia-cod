@@ -461,7 +461,17 @@
     .pill { display: inline-block; border-radius: 99px; padding: 2px 9px; font-size: 12px; font-weight: 700; background: var(--cream3); color: var(--choc); }
     .pill.b { background: #e7f2e4; color: #2f5a28; }
     .pill.r { background: #fde8ee; color: #a4194a; }
+    .pill.w { background: #fff3d6; color: #8a5a00; }
+    .pill.g { background: #e4f3f0; color: #0f5f57; }
     .rsres { margin-top: 10px; }
+    .rsauto { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 12px; padding: 10px 14px; border-radius: 14px; background: var(--cream2); border: 1px solid var(--line); font-size: 13px; }
+    .rsauto label { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; color: var(--choc); cursor: pointer; }
+    .rsauto .meta { color: var(--muted); font-size: 12px; margin-inline-start: auto; }
+    .rsguard { margin: 8px 0 12px; padding: 9px 13px; border-radius: 12px; background: #fff8e8; border: 1px solid #efd394; color: #6e4500; font-size: 12.5px; line-height: 1.6; }
+    .rs-blocked { background: #fdf4f6 !important; opacity: .82; }
+    .rs-warn-row { background: #fffbf0 !important; }
+    .rs-log { width: 100%; margin-top: 6px; border-top: 1px dashed var(--line); padding-top: 6px; font-size: 12px; color: var(--ink); max-height: 110px; overflow-y: auto; }
+    .rs-head-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
     @media (max-width: 900px) {
       .top b { display: inline-flex !important; align-items: center; gap: 6px; font-size: 16px; white-space: nowrap; }
     }
@@ -579,11 +589,26 @@
 
     <section id="resend" hidden>
       <div class="rsbar">
-        <select id="rsHours"><option value="24">آخر 24 ساعة</option><option value="48">آخر 48 ساعة</option><option value="12">آخر 12 ساعة</option></select>
+        <select id="rsHours">
+          <option value="24">آخر 24 ساعة</option>
+          <option value="48">آخر 48 ساعة</option>
+          <option value="72">آخر 72 ساعة (3 أيام)</option>
+          <option value="168">آخر 7 أيام</option>
+          <option value="12">آخر 12 ساعة</option>
+        </select>
         <button class="btn" id="rsMatchBtn">🔍 طابق المرتجعات مع الطلبيات</button>
         <button class="btn light" id="rsPendBtn">🎫 التذاكر المعلقة</button>
         <span class="sp"></span>
         <button class="btn" id="rsGoBtn" hidden>♻️ إعادة إرسال المحددة</button>
+      </div>
+      <div class="rsauto" id="rsAutoBar">
+        <label><input type="checkbox" id="rsAutoToggle" checked> 🤖 فتح التذاكر تلقائياً بعد إعادة الإرسال (كل الولايات بما فيها بنغازي)</label>
+        <span class="meta" id="rsAutoStatus">جاهز للمراقبة</span>
+        <div class="rs-log" id="rsAutoLog" hidden></div>
+      </div>
+      <div class="rsguard">
+        <b>🛡️ القواعد المفعّلة:</b>
+        طرابلس وضواحيها: <b>مطابقة بنفس المنطقة فقط + تذكرة الهاتف فقط</b> · باقي الولايات (بنغازي وغيرها): مطابقة بالولاية مع تغيير المنطقة في التذكرة · حارس منع تكرار نفس رقم الهاتف لمدة <b>7 أيام</b> · محلّل ذكي لأحياء طرابلس والأخطاء الإملائية.
       </div>
       <div class="rscount" id="rsCounts"></div>
       <div id="rsPairs"><div class="empty">اضغط « طابق » باش نجيبو المرتجعات (راجع في الشركة + راجع في الفرع) ونقارنوهم مع طلبيات الشيت NN.</div></div>
@@ -1490,68 +1515,497 @@
   };
   document.addEventListener("click", (e) => { if (e.target.id === "nwFClear") { nw.codes = null; nw.codesLabel = ""; renderNw(); } });
 
-  // =================== ♻️ RENVOI DES RETOURS ===================
-  let rs = { match: null, pending: null, sel: new Set(), loading: false };
+  // =================== ♻️ RENVOI DES RETOURS (PRO) ===================
+  const RS_DUP_DAYS = 7;
+  const RS_DUP_MS = RS_DUP_DAYS * 86400000;
+  const RS_SENT_KEY = "rs_sent_log_v1";
+  const RS_WATCH_KEY = "rs_auto_watch_v1";
+  const RS_AUTO_KEY = "rs_auto_ticket_on";
+  const RS_LOG_KEY = "rs_auto_log_v1";
+
+  let rs = { match: null, pending: null, sel: new Set(), loading: false, autoTimer: null, autoBusy: false };
   const PR = { arencia: "Arencia", retinal: "رتينال", other: "منتج آخر" };
   const ph0 = (p) => { const d = String(p || "").replace(/\D/g, "").slice(-9); return d ? "0" + d : ""; };
+  const ph9 = (p) => String(p || "").replace(/\D/g, "").slice(-9);
+
+  // --- Arabic text normalizer ---
+  const normAr = (s) => String(s || "")
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/\(\s*s\d+\s*\)/gi, " ")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .replace(/[.,\/\\\-_+|:*#()]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+
+  // --- Smart Tripoli & Suburbs Zones Dictionary ---
+  const TRIPOLI_ZONES = {
+    "عين زارة": ["عين زاره", "الباعيش", "المشتل", "طريق المشتل", "قدور", "الكحيلي", "وادي الربيع"],
+    "سوق الجمعة": ["سوق الجمعه", "الهاني", "الحشان", "البيفي", "زناته", "الشط"],
+    "عرادة": ["عراده"],
+    "السبعة": ["السبعه", "مادي مول", "لسان العرب"],
+    "الفرناج": ["الفرناج"],
+    "صلاح الدين": ["صلاح الدين"],
+    "طريق الشوك": ["طريق الشوك"],
+    "أبو سليم": ["ابو سليم", "ابوسليم", "فيلات البيبسي"],
+    "الهضبة": ["الهضبه", "الكيزه", "مشروع الهضبه"],
+    "طريق المطار": ["طريق المطار", "طريق الامطار", "حي الانتصار"],
+    "قرجي": ["قرجي", "شارع الغربي"],
+    "قرقارش": ["قرقارش", "قرقاش"],
+    "السياحية": ["السياحيه"],
+    "حي الأندلس": ["حي الاندلس", "غوط الشعال"],
+    "السراج": ["السراج"],
+    "جنزور": ["جنزور", "النجيله", "الكريميه"],
+    "بن عاشور": ["بن عاشور", "بنشور"],
+    "الفلاح": ["الفلاح"],
+    "الحي الجامعي": ["الحي الجامعي"],
+    "ولي العهد": ["ولي العهد"],
+    "الظهرة": ["الظهره", "فشلوم", "النوفليين", "زاويه الدهماني", "المنصوره", "باب بن غشير", "شارع النصر", "عمر المختار", "شارع الجمهوريه", "المدينه القديمه"],
+    "تاجوراء": ["تاجوراء", "تاجورا", "الحميديه", "بئر الاسطي ميلاد"],
+    "العزيزية": ["العزيزيه", "ورشفانه", "السواني", "المايه", "المعموره", "قصر بن غشير"],
+    "خلة الفرجان": ["خله الفرجان"],
+  };
+  const TRIPOLI_SUBURB_ZONES = new Set(["تاجوراء", "العزيزية"]);
+
+  // --- Smart Libyan Cities Dictionary (typos & variants) ---
+  const LIBYA_CITIES_MAP = [
+    ["طرابلس", ["طرابلس", "طربلس", "الفرع المعري"]],
+    ["ضواحي طرابلس", ["ضواحي طرابلس", "تاجوراء", "تاجورا", "العزيزيه", "قصر بن غشير", "السواني", "المايه", "ورشفانه", "المعموره"]],
+    ["بنغازي", ["بنغازي", "ضواحي بنغازي", "الليثي", "الفويهات", "لفويهات", "الهواري", "شبنه", "المساكن", "سيدي خليفه", "جردينه"]],
+    ["مصراتة", ["مصراته", "مصراتة"]],
+    ["سبها", ["سبها"]],
+    ["البيضاء", ["البيضاء", "البيضا"]],
+    ["أجدابيا", ["اجدابيا", "اجدبيا"]],
+    ["بني وليد", ["بني وليد"]],
+    ["ترهونة", ["ترهونه", "ترهونة"]],
+    ["العجيلات", ["العجيلات", "عجيلات"]],
+    ["قمينس", ["قمينس", "قمنينس"]],
+    ["الأبيار", ["الابيار"]],
+    ["الزويتينة", ["الزويتينه", "ازويتينه"]],
+    ["براك / الشاطئ", ["براك", "قرضه الشاطي", "قرضة الشاطئ", "الفرصه الشاطئ"]],
+    ["غدامس", ["غدامس"]],
+    ["طبرق", ["طبرق"]],
+    ["زوارة", ["زواره", "زوارة"]],
+    ["صبراتة", ["صبراته", "صبراتة"]],
+    ["الخمس", ["الخمس"]],
+    ["زليتن", ["زليتن"]],
+    ["الزاوية", ["الزاويه", "الزاوية"]],
+    ["درنة", ["درنه", "درنة"]],
+    ["سرت", ["سرت"]],
+    ["غريان", ["غريان"]],
+    ["المرج", ["المرج"]],
+  ];
+  const MAJOR_CITIES = [
+    "طرابلس", "بنغازي", "مصراتة", "سبها", "البيضاء", "أجدابيا", "بني وليد",
+    "ترهونة", "طبرق", "زوارة", "صبراتة", "الخمس", "زليتن", "الزاوية",
+    "درنة", "سرت", "غريان", "المرج", "غدامس", "العجيلات", "براك",
+  ];
+
+  function extractTripoliZone(text) {
+    const n = normAr(text);
+    if (!n) return "";
+    // Prefer longest alias match so "طريق المشتل" / "عين زاره" match cleanly
+    let bestZone = "", bestLen = 0;
+    for (const [zone, aliases] of Object.entries(TRIPOLI_ZONES)) {
+      const zNorm = normAr(zone);
+      if (n.includes(zNorm) && zNorm.length > bestLen) {
+        bestZone = zone; bestLen = zNorm.length;
+      }
+      for (const a of aliases) {
+        const an = normAr(a);
+        if (an && n.includes(an) && an.length > bestLen) {
+          bestZone = zone; bestLen = an.length;
+        }
+      }
+    }
+    return bestZone;
+  }
+
+  function isTripoliCity(s) {
+    const n = normAr(s);
+    if (!n) return false;
+    if (n.includes("طرابلس") || n.includes("طربلس") || n.includes("الفرع المعري")) return true;
+    return !!extractTripoliZone(n);
+  }
+
+  function smartAnalyzeOrder(order) {
+    const raw = [order.city || "", order.addr || ""].join(" ");
+    const n = normAr(raw);
+    const tZone = extractTripoliZone(raw);
+    if (n.includes("طرابلس") || n.includes("طربلس") || (tZone && !TRIPOLI_SUBURB_ZONES.has(tZone))) {
+      return { city: TRIPOLI_SUBURB_ZONES.has(tZone) ? "ضواحي طرابلس" : "طرابلس", zone: tZone };
+    }
+    if (tZone && TRIPOLI_SUBURB_ZONES.has(tZone)) {
+      return { city: "ضواحي طرابلس", zone: tZone };
+    }
+    for (const [canonical, aliases] of LIBYA_CITIES_MAP) {
+      for (const a of aliases) {
+        if (n.includes(normAr(a))) {
+          return { city: canonical, zone: "" };
+        }
+      }
+    }
+    return null;
+  }
+
+  function detectCityMismatch(city, addrOrZone) {
+    const cNorm = normAr(city);
+    const aNorm = normAr(addrOrZone);
+    if (!cNorm || !aNorm) return "";
+    const firstWord = aNorm.split(" ")[0] || "";
+    const firstTwo = aNorm.split(" ").slice(0, 2).join(" ");
+    // Resolve canonical city
+    let baseCity = "";
+    for (const [canonical, aliases] of LIBYA_CITIES_MAP) {
+      if (aliases.some((a) => cNorm.includes(normAr(a)))) { baseCity = canonical; break; }
+    }
+    if (!baseCity) return "";
+    if (baseCity === "ضواحي طرابلس") baseCity = "طرابلس";
+    for (const other of MAJOR_CITIES) {
+      if (other === baseCity) continue;
+      if (baseCity === "طرابلس" && other === "طرابلس") continue;
+      const on = normAr(other);
+      // Flag strongly when address starts with a different major city (e.g. Benghazi order with "مصراتة شارع بنغازي")
+      if (firstWord === on || firstTwo === on) {
+        return `⚠️ تضارب مدينة: ${baseCity} ≠ ${other}`;
+      }
+    }
+    return "";
+  }
+
+  // --- 7-Day Duplicate Log & Auto-Ticket Watcher Persistence ---
+  const rsLoadJson = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch { return d; } };
+  const rsSaveJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+  function rsGetSentLog() {
+    const cutoff = Date.now() - RS_DUP_MS;
+    const list = (rsLoadJson(RS_SENT_KEY, []) || []).filter((x) => x && x.at && new Date(x.at).getTime() >= cutoff);
+    return list;
+  }
+  function rsRecordSent(item) {
+    const list = rsGetSentLog();
+    list.push({ code: item.code, phone: ph9(item.phone), name: item.name || "", city: item.city || "", at: new Date().toISOString() });
+    rsSaveJson(RS_SENT_KEY, list);
+  }
+  function rsGetWatch() {
+    const cutoff = Date.now() - 48 * 3600000;
+    return (rsLoadJson(RS_WATCH_KEY, []) || []).filter((x) => x && x.code && new Date(x.at).getTime() >= cutoff);
+  }
+  function rsSaveWatch(list) { rsSaveJson(RS_WATCH_KEY, list); rsUpdateAutoUi(); }
+  function rsAddAutoLog(msg) {
+    const logs = rsLoadJson(RS_LOG_KEY, []) || [];
+    logs.unshift({ at: new Date().toISOString(), msg });
+    rsSaveJson(RS_LOG_KEY, logs.slice(0, 25));
+    rsUpdateAutoUi();
+  }
+  function rsIsAutoOn() {
+    const v = localStorage.getItem(RS_AUTO_KEY);
+    return v === null ? true : v === "1";
+  }
+  function rsUpdateAutoUi() {
+    const tog = $("rsAutoToggle"), st = $("rsAutoStatus"), logEl = $("rsAutoLog");
+    if (!tog || !st) return;
+    tog.checked = rsIsAutoOn();
+    const watch = rsGetWatch();
+    st.textContent = watch.length
+      ? `⏳ قيد المراقبة التلقائية: ${watch.length} طرد`
+      : (tog.checked ? "مفعّل — جاهز لمراقبة الطلبات الجديدة" : "متوقف (يدوي)");
+    const logs = rsLoadJson(RS_LOG_KEY, []) || [];
+    if (logEl) {
+      if (logs.length) {
+        logEl.hidden = false;
+        logEl.innerHTML = logs.slice(0, 6).map((l) => `<div>• <b>${esc(new Date(l.at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }))}</b> — ${esc(l.msg)}</div>`).join("");
+      } else {
+        logEl.hidden = true;
+      }
+    }
+  }
+
+  function getRecentDuplicate(phone, excludeCode) {
+    const p9 = ph9(phone);
+    if (p9.length < 8) return null;
+    const cutoff = Date.now() - RS_DUP_MS;
+    // 1. Sent log (7 days)
+    const hitLog = rsGetSentLog().find((x) => ph9(x.phone) === p9 && x.code !== excludeCode);
+    if (hitLog) return { source: "سجل 7 أيام", code: hitLog.code, at: hitLog.at };
+    // 2. Pending tickets (currently waiting in Nawris/ERP)
+    const hitPend = (rs.pending || []).find((x) => ph9(x.phone) === p9 && x.code !== excludeCode && (!x.at || new Date(x.at).getTime() >= cutoff));
+    if (hitPend) return { source: "التذاكر المعلقة", code: hitPend.code, at: hitPend.at };
+    // 3. Nawris list if already loaded (recent N-code or resent parcels within 7 days)
+    const hitNw = (nw.list || []).find((x) => {
+      if (ph9(x.phone) !== p9 || x.code === excludeCode) return false;
+      const isResent = /N$/i.test(String(x.code)) || /معاد إرسال/.test(String(x.status || ""));
+      return isResent;
+    });
+    if (hitNw) return { source: "النورس (معاد مسبقاً)", code: hitNw.code, at: "" };
+    return null;
+  }
+
+  // Evaluate each matched pair against Tripoli Same-Zone, City Mismatch, and 7-day Duplicate Guard
+  function evaluatePairs(matchObj) {
+    const rawPairs = (matchObj && matchObj.pairs) || [];
+    const seenPhones = new Map();
+    const valid = [];
+    const blockedZone = [];
+
+    for (const p of rawPairs) {
+      const o = p.order || {}, r = p.ret || {};
+      const isTripoli = isTripoliCity(r.gov || o.city || o.addr);
+      const oZone = isTripoli ? extractTripoliZone([o.addr || "", o.city || ""].join(" ")) : "";
+      const rZone = isTripoli ? extractTripoliZone(r.area || "") : "";
+      let tripoliStatus = "none";
+      if (isTripoli) {
+        if (oZone && rZone) {
+          if (normAr(oZone) === normAr(rZone)) {
+            tripoliStatus = "exact";
+          } else {
+            tripoliStatus = "mismatch";
+            blockedZone.push({ order: o, why: `منطقة مختلفة في طرابلس: الطلب (${oZone}) ≠ المرتجع (${rZone}) #${r.code}` });
+            continue;
+          }
+        } else {
+          tripoliStatus = "unknown_ret_zone";
+        }
+      }
+      const p9 = ph9(o.phone);
+      const dupExt = getRecentDuplicate(o.phone, r.code);
+      const dupBatch = p9 && seenPhones.has(p9) ? seenPhones.get(p9) : null;
+      if (p9 && !seenPhones.has(p9)) seenPhones.set(p9, r.code);
+      const cityWarn = detectCityMismatch(r.gov || o.city, isTripoli ? "" : (p.zone != null ? p.zone : o.addr));
+      const alreadyResent = /N$/i.test(String(r.code || ""));
+      const blockedReason = dupExt
+        ? `حارس التكرار (${RS_DUP_DAYS} أيام): سبق إرساله (${dupExt.source} #${dupExt.code})`
+        : dupBatch
+          ? `مكرر داخل نفس الدفعة (مع #${dupBatch})`
+          : cityWarn || "";
+      const autoCheck = !blockedReason && (!isTripoli || tripoliStatus === "exact");
+      valid.push({ ...p, _isTripoli: isTripoli, _oZone: oZone, _rZone: rZone, _tripoliStatus: tripoliStatus, _blocked: blockedReason, _alreadyResent: alreadyResent, _autoCheck: autoCheck });
+    }
+    return { valid, blockedZone };
+  }
+
   function renderResend() {
+    rsUpdateAutoUi();
     $("rsGoBtn").hidden = !isOwner() || !rs.match || !rs.match.pairs.length;
     if (!rs.match) return;
     const m = rs.match, c = m.counts;
-    $("cRs").hidden = !m.pairs.length; $("cRs").textContent = m.pairs.length;
+    const { valid, blockedZone } = evaluatePairs(m);
+    rs._evalPairs = valid;
+
+    // Clean stale selections referencing blocked/missing indices
+    const cleanSel = new Set();
+    for (const idx of rs.sel) {
+      if (valid[idx] && !valid[idx]._blocked) cleanSel.add(idx);
+    }
+    rs.sel = cleanSel;
+
+    $("cRs").hidden = !valid.filter((v) => !v._blocked).length;
+    $("cRs").textContent = valid.filter((v) => !v._blocked).length;
+    const smartHits = (m.unmatched || []).filter((u) => /غير واضحة/.test(u.why || "") && smartAnalyzeOrder(u.order)).length;
     $("rsCounts").innerHTML = [
-      tile(c.company == null ? "—" : c.company, c.company == null ? "راجع في الشركة (ما كاينش فالـAPI)" : "راجع في الشركة", "📦", "soft", ""), tile(c.branch, "راجع في الفرع", "📦", "soft", ""),
-      tile(c.orders, `طلبيات آخر ${m.hours} ساعة`, "🛒", "soft", ""), tile(m.pairs.length, "أزواج جاهزة", "♻️", "hot", ""),
+      tile(c.company == null ? "—" : c.company, c.company == null ? "راجع في الشركة (ما كاينش فالـAPI)" : "راجع في الشركة", "📦", "soft", ""),
+      tile(c.branch, "راجع في الفرع", "📦", "soft", ""),
+      tile(c.orders, `طلبيات آخر ${m.hours} ساعة`, "🛒", "soft", ""),
+      tile(valid.filter((v) => !v._blocked).length, "أزواج جاهزة سليمة", "♻️", "hot", ""),
+      ...(smartHits ? [tile(smartHits, "صحّحها المحلّل الذكي", "🧠", "soft", "")] : []),
     ].join("");
-    if (!m.pairs.length) { $("rsPairs").innerHTML = `<div class="empty">ما كاين حتى زوج: ما لقيناش مرتجع بنفس الولاية والمنتج والكمية.</div>`; }
-    else {
-      $("rsPairs").innerHTML = `<table class="rstable"><thead><tr><th><input type="checkbox" id="rsAll" ${rs.sel.size === m.pairs.length ? "checked" : ""}></th><th>الطلبية الجديدة</th><th></th><th>الطرد المرتجع</th><th>التذكرة (تغيير)</th></tr></thead><tbody>` +
-        m.pairs.map((p, i) => {
+
+    if (!valid.length) {
+      $("rsPairs").innerHTML = `<div class="empty">ما كاين حتى زوج مطابق (بعد تطبيق شرط نفس المنطقة في طرابلس وضواحيها).</div>`;
+    } else {
+      const selectableIdxs = valid.map((p, i) => (!p._blocked ? i : -1)).filter((i) => i >= 0);
+      const allChecked = selectableIdxs.length > 0 && selectableIdxs.every((i) => rs.sel.has(i));
+      $("rsPairs").innerHTML = `<table class="rstable"><thead><tr><th><input type="checkbox" id="rsAll" ${allChecked ? "checked" : ""}></th><th>الطلبية الجديدة</th><th></th><th>الطرد المرتجع</th><th>التذكرة (تغيير)</th></tr></thead><tbody>` +
+        valid.map((p, i) => {
           const o = p.order, r = p.ret;
-          return `<tr><td><input type="checkbox" data-rs="${i}" ${rs.sel.has(i) ? "checked" : ""}></td>
-            <td><b>${esc(o.name || "—")}</b> <span class="sub" dir="ltr">${esc(ph0(o.phone))}</span> <span class="pill ${o.src === "plat" ? "b" : ""}">${o.src === "plat" ? "Auraly" : "NN"}</span><br><span class="pill">${esc(o.city)}</span> ${esc(PR[o.prod])} ×${o.qty}<div class="sub">${esc(o.addr)} · ${esc(o.created.slice(5, 16))}</div></td>
+          const rowCls = p._blocked ? "rs-blocked" : (p._tripoliStatus === "unknown_ret_zone" || p._alreadyResent ? "rs-warn-row" : "");
+          const badges = [];
+          if (p._blocked) badges.push(`<span class="pill r">🛡️ ${esc(p._blocked)}</span>`);
+          if (p._alreadyResent) badges.push(`<span class="pill w">🔁 طرد معاد مسبقاً</span>`);
+          if (p._isTripoli) {
+            if (p._tripoliStatus === "exact") badges.push(`<span class="pill b">✅ نفس المنطقة (${esc(p._oZone)}) — الهاتف فقط</span>`);
+            else if (p._tripoliStatus === "unknown_ret_zone") badges.push(`<span class="pill w">⚠️ منطقة المرتجع غير ظاهرة — تأكد أنها (${esc(p._oZone || "نفس المنطقة")}) قبل التحديد</span>`);
+          }
+          const ticketCell = p._isTripoli
+            ? `📞 <b dir="ltr">${esc(ph0(o.phone))}</b><div class="sub">طرابلس: <b>الهاتف فقط</b> (بدون تغيير منطقة)</div>`
+            : `📞 <b dir="ltr">${esc(ph0(o.phone))}</b>${r.hasZone ? `<br><input type="text" data-zone="${i}" value="${esc(p.zone != null ? p.zone : o.addr)}" placeholder="المنطقة الجديدة">` : `<div class="sub">ولاية بلا مناطق: الهاتف فقط</div>`}`;
+          return `<tr class="${rowCls}">
+            <td><input type="checkbox" data-rs="${i}" ${rs.sel.has(i) ? "checked" : ""} ${p._blocked ? "disabled" : ""}></td>
+            <td><b>${esc(o.name || "—")}</b> <span class="sub" dir="ltr">${esc(ph0(o.phone))}</span> <span class="pill ${o.src === "plat" ? "b" : ""}">${o.src === "plat" ? "Auraly" : "NN"}</span><br><span class="pill">${esc(o.city)}</span> ${esc(PR[o.prod])} ×${o.qty}<div class="sub">${esc(o.addr)} · ${esc(o.created.slice(5, 16))}</div>${badges.length ? `<div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px">${badges.join("")}</div>` : ""}</td>
             <td class="rsarrow">←</td>
             <td><b dir="ltr">#${esc(r.code)}</b> <span class="pill ${r.where === "فرع" ? "b" : ""}">راجع في ${esc(r.where === "فرع" ? "الفرع" : "الشركة")}</span><div class="sub">${esc(r.gov)}${r.hasZone ? " / " + esc(r.area) : ""} · ${esc(r.summary || PR[r.prod])} · ${esc(r.amount)} د.ل</div><div class="sub">بدائل: ${p.options}</div></td>
-            <td>📞 <b dir="ltr">${esc(ph0(o.phone))}</b>${r.hasZone ? `<br><input type="text" data-zone="${i}" value="${esc(p.zone != null ? p.zone : o.addr)}" placeholder="المنطقة الجديدة">` : `<div class="sub">ولاية بلا مناطق: الهاتف فقط</div>`}</td></tr>`;
+            <td>${ticketCell}</td>
+          </tr>`;
         }).join("") + `</tbody></table>`;
     }
-    $("rsUnBox").hidden = !m.unmatched.length; $("rsUnN").textContent = m.unmatched.length;
-    $("rsUn").innerHTML = m.unmatched.map((u) => `<div class="sub" style="padding:4px 0">• ${esc(u.order.name || "—")} — ${esc(u.order.city || "?")} — ${esc(PR[u.order.prod])} ×${u.order.qty} — <i>${esc(u.why)}</i> <span class="sub">(${esc(u.order.addr)})</span></div>`).join("");
+
+    const allUnmatched = [...blockedZone, ...(m.unmatched || [])];
+    $("rsUnBox").hidden = !allUnmatched.length;
+    $("rsUnN").textContent = allUnmatched.length;
+    $("rsUn").innerHTML = allUnmatched.map((u) => {
+      const smart = /غير واضحة/.test(u.why || "") ? smartAnalyzeOrder(u.order) : null;
+      const smartPill = smart ? ` <span class="pill g">🧠 محلّل ذكي: ${esc(smart.city)}${smart.zone ? " / " + esc(smart.zone) : ""}</span>` : "";
+      return `<div class="sub" style="padding:4px 0">• ${esc(u.order.name || "—")} — ${esc(u.order.city || "?")} — ${esc(PR[u.order.prod])} ×${u.order.qty} — <i>${esc(u.why)}</i>${smartPill} <span class="sub">(${esc(u.order.addr)})</span></div>`;
+    }).join("");
+
     $("rsGoBtn").textContent = `♻️ إعادة إرسال المحددة (${rs.sel.size})`;
     $("rsGoBtn").disabled = !rs.sel.size;
   }
+
   async function rsLoadMatch() {
     if (rs.loading) return;
     rs.loading = true; $("rsMatchBtn").disabled = true;
     $("rsPairs").innerHTML = `<div class="empty">⏳ جاري قراءة المرتجعات من النورس والطلبيات من الشيت NN… (حتى دقيقة)</div>`;
-    try { rs.match = demo ? demoRs() : await api("POST", { action: "nw-rs-match", hours: +$("rsHours").value }); rs.sel = new Set(rs.match.pairs.map((_, i) => i)); }
-    catch (e) { $("rsPairs").innerHTML = `<div class="empty">❌ ${esc(e.message)}</div>`; }
+    try {
+      const [matchRes, pendRes] = await Promise.all([
+        demo ? Promise.resolve(demoRs()) : api("POST", { action: "nw-rs-match", hours: +$("rsHours").value }),
+        demo ? Promise.resolve({ items: demoRsPending() }) : (rs.pending ? Promise.resolve({ items: rs.pending }) : api("POST", { action: "nw-rs-pending" }).catch(() => ({ items: [] }))),
+      ]);
+      rs.match = matchRes;
+      if (pendRes && Array.isArray(pendRes.items)) rs.pending = pendRes.items;
+      const { valid } = evaluatePairs(rs.match);
+      rs.sel = new Set(valid.map((p, i) => (p._autoCheck ? i : -1)).filter((i) => i >= 0));
+    } catch (e) {
+      $("rsPairs").innerHTML = `<div class="empty">❌ ${esc(e.message)}</div>`;
+    }
     rs.loading = false; $("rsMatchBtn").disabled = false;
-    renderResend(); if (tab === "home") renderHome();
+    renderResend(); if (rs.pending) renderPending(); if (tab === "home") renderHome();
   }
+
+  $("rsAutoToggle").onchange = () => {
+    localStorage.setItem(RS_AUTO_KEY, $("rsAutoToggle").checked ? "1" : "0");
+    rsUpdateAutoUi();
+    if ($("rsAutoToggle").checked && rsGetWatch().length) scheduleAutoTicketPoll(2000);
+  };
   $("rsMatchBtn").onclick = () => rsLoadMatch();
   $("rsPairs").onchange = (e) => {
-    if (e.target.id === "rsAll") { rs.sel = e.target.checked ? new Set(rs.match.pairs.map((_, i) => i)) : new Set(); return renderResend(); }
-    if (e.target.dataset.rs != null) { const i = +e.target.dataset.rs; e.target.checked ? rs.sel.add(i) : rs.sel.delete(i); $("rsGoBtn").textContent = `♻️ إعادة إرسال المحددة (${rs.sel.size})`; $("rsGoBtn").disabled = !rs.sel.size; }
+    const valid = rs._evalPairs || [];
+    if (e.target.id === "rsAll") {
+      rs.sel = e.target.checked ? new Set(valid.map((p, i) => (!p._blocked && (!p._isTripoli || p._tripoliStatus === "exact") ? i : -1)).filter((i) => i >= 0)) : new Set();
+      return renderResend();
+    }
+    if (e.target.dataset.rs != null) {
+      const i = +e.target.dataset.rs;
+      if (valid[i] && valid[i]._blocked) return;
+      e.target.checked ? rs.sel.add(i) : rs.sel.delete(i);
+      $("rsGoBtn").textContent = `♻️ إعادة إرسال المحددة (${rs.sel.size})`;
+      $("rsGoBtn").disabled = !rs.sel.size;
+    }
   };
-  $("rsPairs").oninput = (e) => { if (e.target.dataset.zone != null) rs.match.pairs[+e.target.dataset.zone].zone = e.target.value; };
+  $("rsPairs").oninput = (e) => {
+    const i = +e.target.dataset.zone;
+    if (e.target.dataset.zone != null && rs._evalPairs && rs._evalPairs[i]) {
+      const code = rs._evalPairs[i].ret.code;
+      const orig = (rs.match.pairs || []).find((x) => x.ret.code === code);
+      if (orig) orig.zone = e.target.value;
+    }
+  };
+
+  // --- Auto-Ticket Polling Engine (ALL wilayas including Benghazi) ---
+  function scheduleAutoTicketPoll(delayMs) {
+    if (rs.autoTimer) clearTimeout(rs.autoTimer);
+    if (!rsIsAutoOn() || !isOwner() || demo) return;
+    const watch = rsGetWatch();
+    if (!watch.length) return rsUpdateAutoUi();
+    rs.autoTimer = setTimeout(() => runAutoTicketPoll(), delayMs);
+  }
+
+  async function runAutoTicketPoll() {
+    if (rs.autoBusy || !rsIsAutoOn() || !isOwner() || demo) return;
+    const watch = rsGetWatch();
+    if (!watch.length) return rsUpdateAutoUi();
+    rs.autoBusy = true;
+    try {
+      const j = await api("POST", { action: "nw-rs-pending" });
+      rs.pending = j.items || [];
+      const watchSet = new Set(watch.map((w) => w.code));
+      const readyNow = rs.pending.filter((x) => x.ready && watchSet.has(x.code));
+      let nextWatch = watch.filter((w) => rs.pending.some((p) => p.code === w.code));
+
+      for (const x of readyNow) {
+        const mismatch = detectCityMismatch(x.city, x.zone || "");
+        if (mismatch) {
+          rsAddAutoLog(`تخطّي #${x.code} بسبب ${mismatch}`);
+          nextWatch = nextWatch.filter((w) => w.code !== x.code);
+          continue;
+        }
+        try {
+          await api("POST", { action: "nw-rs-ticket", code: x.code });
+          rs.pending = rs.pending.filter((y) => y.code !== x.code);
+          nextWatch = nextWatch.filter((w) => w.code !== x.code);
+          rsAddAutoLog(`🤖 تم فتح التذكرة تلقائياً للطرد #${x.code} (${x.city || ""})`);
+          toast(`🤖 تذكرة مفتوحة تلقائياً #${x.code}`);
+        } catch (err) {
+          rsAddAutoLog(`فشل مؤقت للتذكرة #${x.code}: ${err.message}`);
+        }
+        await new Promise((res) => setTimeout(res, 600));
+      }
+      rsSaveWatch(nextWatch);
+      renderPending();
+      if (nextWatch.length) scheduleAutoTicketPoll(60000);
+    } catch {
+      scheduleAutoTicketPoll(60000);
+    } finally {
+      rs.autoBusy = false;
+    }
+  }
+
   $("rsGoBtn").onclick = async () => {
-    const items = [...rs.sel].sort((a, b) => a - b).map((i) => rs.match.pairs[i]).map((p) => ({ code: p.ret.code, where: p.ret.where, hasZone: p.ret.hasZone,
-      zone: p.ret.hasZone ? (p.zone != null ? p.zone : p.order.addr) : "", no: p.order.no, src: p.order.src || "nn", key: p.order.key || "", name: p.order.name, phone: p.order.phone, city: p.order.city, prod: p.order.prod, qty: p.order.qty }));
+    const valid = rs._evalPairs || [];
+    const seen = new Set();
+    const items = [];
+    for (const i of [...rs.sel].sort((a, b) => a - b)) {
+      const p = valid[i];
+      if (!p || p._blocked) continue;
+      const p9 = ph9(p.order.phone);
+      if (p9 && seen.has(p9)) continue;
+      if (p9) seen.add(p9);
+      const isTrp = p._isTripoli;
+      items.push({
+        code: p.ret.code,
+        where: p.ret.where,
+        // Tripoli & suburbs -> PHONE ONLY (same-zone rule); other wilayas -> normal phone + zone
+        hasZone: isTrp ? false : p.ret.hasZone,
+        zone: isTrp ? "" : (p.ret.hasZone ? (p.zone != null ? p.zone : p.order.addr) : ""),
+        no: p.order.no,
+        src: p.order.src || "nn",
+        key: p.order.key || "",
+        name: p.order.name,
+        phone: p.order.phone,
+        city: p.order.city,
+        prod: p.order.prod,
+        qty: p.order.qty,
+      });
+    }
     if (!items.length) return;
-    const list = items.map((x) => `#${x.code} ← ${x.name || "—"} (${x.city}, ${ph0(x.phone)})`).join("\n");
-    if (!confirm(`نبعثو « طلب إعادة الإرسال » للنورس لهاد ${items.length} طرود؟\n\n${list}\n\nمن بعد، ملي يوليو « معاد إرساله »، تبعث التذكرة باش يتبدل الهاتف${items.some((x) => x.hasZone) ? " والمنطقة" : ""}.`)) return;
+    const list = items.map((x) => `#${x.code} ← ${x.name || "—"} (${x.city}, ${ph0(x.phone)}${x.hasZone ? ", +منطقة" : ", هاتف فقط"})`).join("\n");
+    const autoNote = rsIsAutoOn() ? "\n\n🤖 ستُفتح التذاكر أوتوماتيكياً بمجرد تحوّل الطرود إلى « معاد إرساله » (بما فيها بنغازي)." : "\n\nمن بعد، اضغط « التذاكر المعلقة » لفتح التذاكر.";
+    if (!confirm(`نبعثو « طلب إعادة الإرسال » للنورس لهاد ${items.length} طرود؟\n\n${list}${autoNote}`)) return;
     if (demo) return toast("Démo : rien n'est envoyé");
     $("rsGoBtn").disabled = true; $("rsGoBtn").textContent = "…";
     try {
       const j = await api("POST", { action: "nw-rs-resend", items });
-      const okN = j.results.filter((r) => r.ok).length;
-      $("rsRes").innerHTML = `<div class="panel"><h3>النتيجة: ${okN} / ${j.results.length}</h3>` + j.results.map((r) => `<div>${r.ok ? "✅" : "❌"} <b dir="ltr">#${esc(r.code)}</b> ${esc(r.error || "تم إرسال طلب إعادة الإرسال")}</div>`).join("") + `</div>`;
+      const okItems = j.results.filter((r) => r.ok);
+      const okN = okItems.length;
+      const watch = rsGetWatch();
+      for (const r of okItems) {
+        const srcItem = items.find((it) => it.code === r.code);
+        if (srcItem) rsRecordSent(srcItem);
+        if (rsIsAutoOn() && !watch.some((w) => w.code === r.code)) {
+          watch.push({ code: r.code, at: new Date().toISOString() });
+        }
+      }
+      rsSaveWatch(watch);
+      $("rsRes").innerHTML = `<div class="panel"><h3>النتيجة: ${okN} / ${j.results.length}</h3>` + j.results.map((r) => `<div>${r.ok ? "✅" : "❌"} <b dir="ltr">#${esc(r.code)}</b> ${esc(r.error || (rsIsAutoOn() ? "تم الطلب — جاري مراقبة الطرد لفتح التذكرة تلقائياً 🤖" : "تم إرسال طلب إعادة الإرسال"))}</div>`).join("") + `</div>`;
       toast(`♻️ ${okN} طلب إعادة إرسال`);
-      rs.match = null; rs.sel = new Set(); $("rsPairs").innerHTML = `<div class="empty">تم. اضغط « التذاكر المعلقة » من بعد ما يوليو « معاد إرساله ».</div>`; $("rsCounts").innerHTML = "";
+      rs.match = null; rs.sel = new Set(); $("rsPairs").innerHTML = `<div class="empty">${rsIsAutoOn() ? "🤖 جاري مراقبة الطرود لفتح التذاكر أوتوماتيكياً فور جاهزيتها…" : "تم. اضغط « التذاكر المعلقة » من بعد ما يوليو « معاد إرساله »."}</div>`; $("rsCounts").innerHTML = "";
+      if (rsIsAutoOn() && okN > 0) scheduleAutoTicketPoll(8000);
     } catch (e) { toast("❌ " + e.message); }
     finally { renderResend(); }
   };
+
   async function rsLoadPending() {
     $("rsPend").innerHTML = `<div class="empty">⏳ جاري التحقق من الحالات عند النورس…</div>`;
     try { rs.pending = demo ? demoRsPending() : (await api("POST", { action: "nw-rs-pending" })).items; }
@@ -1559,16 +2013,60 @@
     renderPending(); if (tab === "home") renderHome();
   }
   function renderPending() {
+    rsUpdateAutoUi();
     const L = rs.pending || [];
     if (!L.length) return ($("rsPend").innerHTML = `<div class="panel"><h3>🎫 التذاكر المعلقة</h3><div class="empty">ما كاين حتى طرد ينتظر تذكرة.</div></div>`);
-    $("rsPend").innerHTML = `<div class="panel"><h3>🎫 التذاكر المعلقة (${L.length})</h3><table class="rstable"><thead><tr><th>الطرد</th><th>الزبون الجديد</th><th>التغيير</th><th>الحالة</th><th></th></tr></thead><tbody>` +
-      L.map((x) => `<tr><td><b dir="ltr">#${esc(x.code)}</b><div class="sub">${esc(local(x.at))}</div></td><td>${esc(x.name || "—")}<div class="sub">${esc(x.city)}</div></td>
-        <td>📞 <b dir="ltr">${esc(ph0(x.phone))}</b>${x.zone ? `<div class="sub">📍 ${esc(x.zone)}</div>` : ""}</td>
-        <td>${x.ready ? `<span class="pill b">معاد إرساله ✓</span>` : `<span class="pill r">مازال (${esc(x.status || "?")})</span>`}</td>
-        <td>${x.ready && isOwner() ? `<button class="btn" data-tk="${esc(x.code)}">🎫 إرسال التذكرة</button>` : ""}</td></tr>`).join("") + `</tbody></table></div>`;
+    // Count duplicate phones inside pending tickets
+    const phoneCounts = {};
+    for (const x of L) { const k = ph9(x.phone); if (k) phoneCounts[k] = (phoneCounts[k] || 0) + 1; }
+    const enriched = L.map((x) => {
+      const cnt = phoneCounts[ph9(x.phone)] || 0;
+      const mismatch = detectCityMismatch(x.city, x.zone || "");
+      const safeReady = x.ready && cnt <= 1 && !mismatch;
+      return { ...x, _dupCount: cnt, _mismatch: mismatch, _safeReady: safeReady };
+    });
+    const safeReadyList = enriched.filter((x) => x._safeReady);
+    const bulkBtn = isOwner() && safeReadyList.length
+      ? `<button class="btn" id="rsSendAllReady">🎫 إرسال التذاكر الجاهزة السليمة (${safeReadyList.length})</button>`
+      : "";
+    $("rsPend").innerHTML = `<div class="panel"><div class="rs-head-row"><h3 style="margin:0">🎫 التذاكر المعلقة (${L.length})</h3>${bulkBtn}</div><table class="rstable"><thead><tr><th>الطرد</th><th>الزبون الجديد</th><th>التغيير</th><th>الحالة</th><th></th></tr></thead><tbody>` +
+      enriched.map((x) => {
+        const warns = [];
+        if (x._dupCount > 1) warns.push(`<span class="pill r">🛡️ رقم مكرر (×${x._dupCount})</span>`);
+        if (x._mismatch) warns.push(`<span class="pill r">${esc(x._mismatch)}</span>`);
+        const isTrp = isTripoliCity(x.city);
+        const rowCls = (x._dupCount > 1 || x._mismatch) ? "rs-blocked" : "";
+        return `<tr class="${rowCls}"><td><b dir="ltr">#${esc(x.code)}</b><div class="sub">${esc(local(x.at))}</div></td><td>${esc(x.name || "—")}<div class="sub">${esc(x.city)}</div></td>
+          <td>📞 <b dir="ltr">${esc(ph0(x.phone))}</b>${x.zone && !isTrp ? `<div class="sub">📍 ${esc(x.zone)}</div>` : (isTrp ? `<div class="sub">طرابلس: الهاتف فقط</div>` : "")}${warns.length ? `<div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px">${warns.join("")}</div>` : ""}</td>
+          <td>${x.ready ? `<span class="pill b">معاد إرساله ✓</span>` : `<span class="pill r">مازال (${esc(x.status || "?")})</span>`}</td>
+          <td>${x.ready && isOwner() ? `<button class="btn" data-tk="${esc(x.code)}">🎫 إرسال التذكرة</button>` : ""}</td></tr>`;
+      }).join("") + `</tbody></table></div>`;
+    rs._safeReady = safeReadyList;
   }
   $("rsPendBtn").onclick = () => rsLoadPending();
   $("rsPend").onclick = async (e) => {
+    if (e.target.id === "rsSendAllReady") {
+      const list = rs._safeReady || [];
+      if (!list.length) return;
+      if (!confirm(`نبعثو تذاكر التعديل للـ ${list.length} طرود الجاهزة والسليمة (بدون المكررة ولا المتضاربة في المدينة)؟`)) return;
+      if (demo) return toast("Démo : rien n'est envoyé");
+      e.target.disabled = true; e.target.textContent = "⏳ …";
+      let ok = 0;
+      for (const x of list) {
+        try {
+          await api("POST", { action: "nw-rs-ticket", code: x.code });
+          rs.pending = rs.pending.filter((y) => y.code !== x.code);
+          rsAddAutoLog(`تم إرسال التذكرة #${x.code} (${x.city || ""})`);
+          ok++;
+        } catch (err) {
+          rsAddAutoLog(`فشل #${x.code}: ${err.message}`);
+        }
+        await new Promise((res) => setTimeout(res, 600));
+      }
+      toast(`🎫 تم إرسال ${ok} / ${list.length} تذكرة`);
+      renderPending();
+      return;
+    }
     const b = e.target.closest("[data-tk]"); if (!b) return;
     const x = (rs.pending || []).find((y) => y.code === b.dataset.tk);
     if (!confirm(`نبعثو تذكرة « تعديل » للنورس على الطرد #${x.code}؟\n\nالهاتف الجديد: ${ph0(x.phone)}${x.zone ? "\nالمنطقة الجديدة: " + x.zone : ""}`)) return;
@@ -1577,6 +2075,7 @@
     try { await api("POST", { action: "nw-rs-ticket", code: x.code }); toast("🎫 تذكرة مبعوثة #" + x.code); rs.pending = rs.pending.filter((y) => y.code !== x.code); renderPending(); }
     catch (err) { toast("❌ " + err.message); b.disabled = false; b.textContent = "🎫 إرسال التذكرة"; }
   };
+  rsUpdateAutoUi();
   function demoRs() {
     const mk = (no, name, phone, city, addr, qty, code, where, gov, area, summ, amt, opt) => ({ order: { no, name, phone, city, addr, prod: "arencia", qty, created: "2026-12-15 10:" + no.slice(-2) + ":00" },
       ret: { code, where, gov, area, hasZone: !!area, summary: summ, amount: amt, prod: "arencia", qty, city }, options: opt });
@@ -1584,7 +2083,7 @@
       mk("7301", "فرج", "0921234567", "بنغازي", "بنغازي الكيش", 1, "5005996", "فرع", "بنغازي", "الكيش(s48)", "Arencia vitamin C", 189, 30),
       mk("7302", "احمد محمد", "0911234567", "اجدابيا", "اجدابيا", 1, "5015754", "فرع", "اجدابيا(s444)", "", "Arencia vitamin C", 189, 4),
       mk("7303", "غيث", "0941234567", "طرابلس", "طرابلس الهضبة", 2, "5005796", "شركة", "طرابلس", "الهضبه الكيزه(s19)", "Arencia vitamin C ×2", 290, 3),
-    ], unmatched: [{ order: { name: "سامي", city: "", prod: "arencia", qty: 1, addr: "شارع جمال" }, why: "مدينة غير واضحة" }] };
+    ], unmatched: [{ order: { name: "سامي", city: "", prod: "arencia", qty: 1, addr: "طربلس صلاح الدين" }, why: "مدينة غير واضحة" }] };
   }
   function demoRsPending() { return [{ code: "5005865", where: "فرع", name: "علي رحيه", phone: "0921112233", city: "بنغازي", zone: "أرض قريش", at: new Date().toISOString(), status: 10, ready: true },
     { code: "4950722", where: "شركة", name: "سعد", phone: "0913334455", city: "اجدابيا", zone: "", at: new Date().toISOString(), status: 5, ready: false }]; }
@@ -1636,7 +2135,12 @@
     document.querySelectorAll(".nwfilter").forEach((el) => el.remove());
     if (nw.codes) $("nwChips").insertAdjacentHTML("beforebegin", `<div class="nwfilter">🔎 ${esc(nw.codesLabel)}<button type="button" id="nwFClear">✕ الكل</button></div>`);
     $("nwChips").innerHTML = NW_GROUPS.map((g) => `<button data-ng="${g[0]}" class="${(nw.group || "all") === g[0] ? "on" : ""}">${g[1]} <b>${cnt(g)}</b></button>`).join("");
-    const rows = L.filter((x) => grp[2](x.statusCode) && (!nw.codes || nw.codes.includes(x.statusCode))).filter((x) => !q || [x.code, x.phone, x.remote, x.captain, x.status, x.order && x.order.nom].join(" ").toLowerCase().includes(q));
+    const rows = L.filter((x) => grp[2](x.statusCode) && (!nw.codes || nw.codes.includes(x.statusCode))).filter((x) => {
+      if (!q) return true;
+      const hay = [x.code, x.phone, x.remote, x.captain, x.branch, x.status, x.order && x.order.nom].join(" ").toLowerCase();
+      if (/طرابلس|طربلس/.test(q)) return hay.includes(q) || hay.includes("الفرع المعري");
+      return hay.includes(q);
+    });
     $("nwList").innerHTML = rows.length ? rows.map((x) => `<div class="shp">
       <div>
         <h4><span dir="ltr">#${esc(x.code)}</span> <span class="nst ${nstCls(x.statusCode)}">${esc(x.status)}</span> ${x.order ? `<span>${esc(x.order.nom)} <small class="muted">${esc(x.order.id)}</small></span>` : `<small class="muted">${esc(x.remote || "")}</small>`}</h4>
