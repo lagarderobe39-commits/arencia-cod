@@ -620,7 +620,7 @@
       background: linear-gradient(180deg, #1E0F06 0%, #2C170A 52%, #1D0E06 100%);
       color: #F6EFE4;
       border-inline-end: 1px solid rgba(201,162,39,.20);
-      padding: 14px 12px;
+      padding: 11px 11px;
       z-index: 25;
       overflow-y: auto;
       scrollbar-width: thin;
@@ -630,8 +630,8 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 4px 6px 12px;
-      margin-bottom: 6px;
+      padding: 2px 6px 9px;
+      margin-bottom: 4px;
       border-bottom: 1px solid rgba(201,162,39,.18);
     }
     .brand-mark {
@@ -662,7 +662,7 @@
       font-weight: 800;
       letter-spacing: .5px;
       color: rgba(229,199,107,.55);
-      padding: 8px 10px 3px;
+      padding: 6px 10px 2px;
       text-transform: uppercase;
     }
     .erp-side .tabs button {
@@ -670,7 +670,7 @@
       display: flex !important;
       align-items: center !important;
       gap: 9px !important;
-      padding: 8px 10px !important;
+      padding: 6.5px 10px !important;
       border-radius: 11px !important;
       background: transparent !important;
       color: rgba(246,239,228,.78) !important;
@@ -719,10 +719,10 @@
     }
     .erp-side-foot {
       margin-top: auto;
-      padding-top: 14px;
+      padding-top: 10px;
       border-top: 1px solid rgba(201,162,39,.16);
       display: grid;
-      gap: 7px;
+      gap: 5px;
     }
     .erp-side-foot #whoami {
       font-size: 12px !important;
@@ -732,7 +732,7 @@
     }
     .erp-side-foot .ghost {
       width: 100%;
-      padding: 9px 12px !important;
+      padding: 7.5px 12px !important;
       border-radius: 11px !important;
       background: rgba(255,255,255,.07) !important;
       color: #F6EFE4 !important;
@@ -1032,7 +1032,10 @@
       display: inline-flex;
       flex-wrap: wrap;
       gap: 6px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
     }
+    .store-subtabs::-webkit-scrollbar { display: none; }
     .store-subtabs button {
       padding: 7px 12px;
       border-radius: 10px;
@@ -1107,7 +1110,7 @@
       .tile .ic { width: 30px; height: 30px; font-size: 14px !important; inset-inline-end: 10px !important; top: 10px !important; }
       .store-bar { padding: 8px; gap: 6px; }
       .store-subtabs { width: 100%; overflow-x: auto; flex-wrap: nowrap; }
-      .store-subtabs button { white-space: nowrap; flex: 0 0 auto; }
+      .store-subtabs button { white-space: nowrap; flex: 0 0 auto; padding: 6px 9px; font-size: 11.5px; }
       #storeFrame { height: calc(100vh - 220px); min-height: 520px; }
       .erp-side .tabs {
         position: fixed !important;
@@ -1250,14 +1253,14 @@
     <section id="store" hidden>
       <div class="store-bar">
         <div class="store-subtabs" id="storeSubTabs">
-          <button type="button" class="on" data-surl="https://oussamahrbch.github.io/funnel-builder/?/store" data-clean="https://oussamahrbch.github.io/funnel-builder/store">🛍️ المتجر</button>
-          <button type="button" data-surl="https://oussamahrbch.github.io/funnel-builder/?/products" data-clean="https://oussamahrbch.github.io/funnel-builder/products">📦 المنتجات</button>
-          <button type="button" data-surl="https://oussamahrbch.github.io/funnel-builder/?/builder" data-clean="https://oussamahrbch.github.io/funnel-builder/builder">🎨 باني الفانيل</button>
-          <button type="button" data-surl="https://oussamahrbch.github.io/funnel-builder/" data-clean="https://oussamahrbch.github.io/funnel-builder/">🏠 لوحة المتجر</button>
+          <button type="button" class="on" data-surl="store/?/store" data-clean="https://lagarderobe39-commits.github.io/arencia-cod/store/store">🛍️ المتجر</button>
+          <button type="button" data-surl="store/?/products" data-clean="https://lagarderobe39-commits.github.io/arencia-cod/store/products">📦 المنتجات</button>
+          <button type="button" data-surl="store/?/builder" data-clean="https://lagarderobe39-commits.github.io/arencia-cod/store/builder">🎨 باني الفانيل</button>
+          <button type="button" data-surl="store/" data-clean="https://lagarderobe39-commits.github.io/arencia-cod/store/">🏠 لوحة المتجر</button>
         </div>
         <span class="sp"></span>
         <button type="button" class="btn light" id="storeCopyBtn">📋 نسخ رابط المتجر</button>
-        <a class="btn light" id="storeOpenExt" href="https://oussamahrbch.github.io/funnel-builder/store" target="_blank" rel="noopener noreferrer" style="text-decoration:none">↗ فتح خارجياً</a>
+        <a class="btn light" id="storeOpenExt" href="https://lagarderobe39-commits.github.io/arencia-cod/store/store" target="_blank" rel="noopener noreferrer" style="text-decoration:none">↗ فتح خارجياً</a>
       </div>
       <div class="store-frame-wrap">
         <iframe id="storeFrame" title="متجر Skin Care" loading="lazy" allow="clipboard-write"></iframe>
@@ -1535,13 +1538,17 @@
     render();
   });
   let storeLoaded = false;
-  let activeStoreCleanUrl = "https://oussamahrbch.github.io/funnel-builder/store";
+  let activeStoreCleanUrl = "https://lagarderobe39-commits.github.io/arencia-cod/store/store";
   function setStoreView(btn) {
     if (!btn) return;
     document.querySelectorAll("#storeSubTabs button").forEach((x) => x.classList.toggle("on", x === btn));
     const frame = $("storeFrame");
-    if (frame && frame.src !== btn.dataset.surl) frame.src = btn.dataset.surl;
-    activeStoreCleanUrl = btn.dataset.clean || "https://oussamahrbch.github.io/funnel-builder/store";
+    const targetUrl = btn.getAttribute("data-surl") || "store/?/store";
+    if (frame && frame.dataset.loadedUrl !== targetUrl) {
+      frame.src = targetUrl;
+      frame.dataset.loadedUrl = targetUrl;
+    }
+    activeStoreCleanUrl = btn.dataset.clean || "https://lagarderobe39-commits.github.io/arencia-cod/store/store";
     if ($("storeOpenExt")) $("storeOpenExt").href = activeStoreCleanUrl;
     storeLoaded = true;
   }
