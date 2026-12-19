@@ -1665,6 +1665,7 @@
     if (baseCity === "ضواحي طرابلس") baseCity = "طرابلس";
     for (const other of MAJOR_CITIES) {
       if (other === baseCity) continue;
+      if (normAr(baseCity).includes(normAr(other))) continue;
       if (baseCity === "طرابلس" && other === "طرابلس") continue;
       const on = normAr(other);
       // Flag strongly when address starts with a different major city (e.g. Benghazi order with "مصراتة شارع بنغازي")
