@@ -606,7 +606,7 @@
     /* ---- Executive App Shell (Desktop Sidebar + Glass Topbar) ---- */
     .erp-shell {
       display: grid;
-      grid-template-columns: 262px minmax(0, 1fr);
+      grid-template-columns: 236px minmax(0, 1fr);
       min-height: 100vh;
       min-height: 100dvh;
     }
@@ -620,7 +620,7 @@
       background: linear-gradient(180deg, #1E0F06 0%, #2C170A 52%, #1D0E06 100%);
       color: #F6EFE4;
       border-inline-end: 1px solid rgba(201,162,39,.20);
-      padding: 18px 14px;
+      padding: 14px 12px;
       z-index: 25;
       overflow-y: auto;
       scrollbar-width: thin;
@@ -629,9 +629,9 @@
     .erp-brand {
       display: flex;
       align-items: center;
-      gap: 11px;
-      padding: 6px 8px 18px;
-      margin-bottom: 10px;
+      gap: 10px;
+      padding: 4px 6px 12px;
+      margin-bottom: 6px;
       border-bottom: 1px solid rgba(201,162,39,.18);
     }
     .brand-mark {
@@ -658,23 +658,23 @@
       position: static !important;
     }
     .nav-grp {
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 800;
-      letter-spacing: .6px;
+      letter-spacing: .5px;
       color: rgba(229,199,107,.55);
-      padding: 12px 10px 5px;
+      padding: 8px 10px 3px;
       text-transform: uppercase;
     }
     .erp-side .tabs button {
       width: 100%;
       display: flex !important;
       align-items: center !important;
-      gap: 10px !important;
-      padding: 10px 12px !important;
-      border-radius: 12px !important;
+      gap: 9px !important;
+      padding: 8px 10px !important;
+      border-radius: 11px !important;
       background: transparent !important;
       color: rgba(246,239,228,.78) !important;
-      font-size: 13.5px !important;
+      font-size: 13px !important;
       font-weight: 700 !important;
       border: 1px solid transparent !important;
       text-align: start !important;
@@ -962,7 +962,9 @@
       border-bottom: 1.5px solid var(--border) !important;
       padding: 12px !important;
     }
-    .rstable td, .table td, td { padding: 12px !important; border-bottom-color: #F0E7DB !important; }
+    .rstable td, .table td, td { padding: 10px 9px !important; border-bottom-color: #F0E7DB !important; font-size: 12.5px; }
+    .table td { white-space: normal !important; vertical-align: middle; }
+    .table td.num, .table th.ck, .table td.ck { white-space: nowrap !important; }
     tbody tr:hover { background: #FCF8F2 !important; }
     .btn {
       background: linear-gradient(135deg, var(--espr3), var(--espr)) !important;
@@ -2088,7 +2090,7 @@
   const NW_TILES = [
     ["في الشركة", [3], "🏢"], ["محفوظة و مرسلة", [1, 2, 22], "📝"], ["بالطريق للفرع", [16], "🛣️"], ["طلبات وصلت الفرع", [17], "🏬"],
     ["جاري توصيل مع مندوب", [4, 14, 20, 23], "🛵"], ["مؤجلة مع المندوب", [13], "⏸️"], ["راجع بالطريق للفرع", [18], "↩️"], ["راجع في الفرع", [19], "📦", "hot"],
-    ["راجع لدى المندوب", [15], "🔁"], ["معاد إرسالها ♻️", [10], "♻️"], ["راجع في الشركة", [5], "📦", "hot"], ["طلبات مسلمة", [7], "✅", "ok"], ["تمت التسوية", [8], "💵", "ok"],
+    ["راجع لدى المندوب", [15], "🔁"], ["معاد إرسالها", [10], "♻️"], ["راجع في الشركة", [5], "📦", "hot"], ["طلبات مسلمة", [7], "✅", "ok"], ["تمت التسوية", [8], "💵", "ok"],
   ];
   function tile(n, t, ic, cls, act) { return `<button type="button" class="tile ${cls || ""}" data-act="${esc(act)}"><span class="ic">${ic}</span><span class="n">${n}</span><span class="t">${esc(t)}</span></button>`; }
   function renderHome() {
@@ -2138,7 +2140,7 @@
       tile(by("Confirmé"), "مؤكدة", "✔️", "", "st:Confirmé"), tile(by("Expédié"), "مرسلة للنورس", "🚚", "", "st:Expédié"),
       tile(by("Livré"), "مسلمة", "✅", "ok", "st:Livré"), tile(by("Retour"), "مرتجعة", "↩️", "", "st:Retour"),
       tile(by("Annulé"), "ملغاة", "✖️", "soft", "st:Annulé"), tile(ab, "سلات متروكة", "⏳", "soft", "tab:abandon"),
-      tile(o.filter((x) => x._hold).length, "محبوسة للاتصال ⏸️", "⏸️", "soft", "st:Confirmé"),
+      tile(o.filter((x) => x._hold).length, "محبوسة للاتصال", "⏸️", "soft", "st:Confirmé"),
     ].join("");
     $("hOrdersNote").textContent = `(${o.length} طلبية فالمجموع)`;
     $("hNw").innerHTML = NW_TILES.map(([t, codes, ic, cls]) => tile(nw.list ? L.filter((x) => codes.includes(x.statusCode)).length : "…", t, ic, (cls || "") + (nw.list ? "" : " wait"), "nw:" + codes.join(",") + ":" + t)).join("");
