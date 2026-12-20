@@ -1482,14 +1482,14 @@
     <section id="store" hidden>
       <div class="store-bar">
         <div class="store-subtabs" id="storeSubTabs">
-          <button type="button" class="on" data-surl="store/?/store" data-clean="https://lagarderobe39-commits.github.io/arencia-cod/store/store">🛍️ المتجر</button>
-          <button type="button" data-surl="store/?/products" data-clean="https://lagarderobe39-commits.github.io/arencia-cod/store/products">📦 المنتجات</button>
-          <button type="button" data-surl="store/?/builder" data-clean="https://lagarderobe39-commits.github.io/arencia-cod/store/builder">🎨 باني الفانيل</button>
-          <button type="button" data-surl="store/" data-clean="https://lagarderobe39-commits.github.io/arencia-cod/store/">🏠 لوحة المتجر</button>
+          <button type="button" class="on" data-surl="store/" data-clean="https://skiny.online/">🛍️ المتجر</button>
+          <button type="button" data-surl="store/?/products" data-clean="https://skiny.online/products">📦 المنتجات</button>
+          <button type="button" data-surl="store/?/builder" data-clean="https://skiny.online/builder">🎨 باني الفانيل</button>
+          <button type="button" data-surl="store/?/admin" data-clean="https://skiny.online/admin">🏠 لوحة المتجر</button>
         </div>
         <span class="sp"></span>
         <button type="button" class="btn light" id="storeCopyBtn">📋 نسخ رابط المتجر</button>
-        <a class="btn light" id="storeOpenExt" href="https://lagarderobe39-commits.github.io/arencia-cod/store/store" target="_blank" rel="noopener noreferrer" style="text-decoration:none">↗ فتح خارجياً</a>
+        <a class="btn light" id="storeOpenExt" href="https://skiny.online/" target="_blank" rel="noopener noreferrer" style="text-decoration:none">↗ فتح خارجياً</a>
       </div>
       <div class="store-frame-wrap">
         <iframe id="storeFrame" title="متجر Skin Care" loading="lazy" allow="clipboard-write"></iframe>
@@ -2029,7 +2029,7 @@
     render();
   });
   let storeLoaded = false;
-  let activeStoreCleanUrl = "https://lagarderobe39-commits.github.io/arencia-cod/store/store";
+  let activeStoreCleanUrl = "https://skiny.online/";
   function setStoreView(btn) {
     if (!btn) return;
     document.querySelectorAll("#storeSubTabs button").forEach((x) => x.classList.toggle("on", x === btn));
@@ -2039,7 +2039,7 @@
       frame.src = targetUrl;
       frame.dataset.loadedUrl = targetUrl;
     }
-    activeStoreCleanUrl = btn.dataset.clean || "https://lagarderobe39-commits.github.io/arencia-cod/store/store";
+    activeStoreCleanUrl = btn.dataset.clean || "https://skiny.online/";
     if ($("storeOpenExt")) $("storeOpenExt").href = activeStoreCleanUrl;
     storeLoaded = true;
   }
