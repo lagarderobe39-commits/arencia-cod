@@ -1515,9 +1515,9 @@
       </div>
       <div class="rscount" id="rsCounts"></div>
       <div class="rs-subtabs" id="rsViewTabs" hidden>
-        <button type="button" class="on" data-rtab="ready">🟢 جاهز 100% <span class="rcnt" id="rsCntReady">0</span></button>
-        <button type="button" data-rtab="review">🟡 مراجعة وطرابلس <span class="rcnt" id="rsCntReview">0</span></button>
-        <button type="button" data-rtab="blocked">🔴 موقوف بالحارس <span class="rcnt" id="rsCntBlocked">0</span></button>
+        <button type="button" class="on" data-rtab="ready">🟢 لم تُرسل من قبل <span class="rcnt" id="rsCntReady">0</span></button>
+        <button type="button" data-rtab="review">🟡 مراجعة / مكرر وطرابلس <span class="rcnt" id="rsCntReview">0</span></button>
+        <button type="button" data-rtab="blocked">🔴 مبعوثة حالياً / موقوف <span class="rcnt" id="rsCntBlocked">0</span></button>
       </div>
       <div id="rsPairs"><div class="empty">اضغط « طابق المرتجعات مع الطلبيات » للفرز الذكي (جاهز / مراجعة / موقوف).</div></div>
       <div class="rsres" id="rsRes"></div>
@@ -2785,7 +2785,7 @@
   const RS_FOLLOWUP_KEY = "rs_ticket_followup_v1";
   const RS_FOLLOWUP_MS = 6 * 3600 * 1000;
 
-  let rs = { match: null, pending: null, sel: new Set(), loading: false, autoTimer: null, autoBusy: false, fuTimer: null, fuBusy: false, viewTab: "ready", zoneOverrides: {} };
+  let rs = { match: null, pending: null, sel: new Set(), loading: false, autoTimer: null, autoBusy: false, fuTimer: null, fuBusy: false, viewTab: "ready", zoneOverrides: {}, unlockedPhones: new Set() };
   const PR = { arencia: "Arencia", retinal: "رتينال", other: "منتج آخر" };
   const ph0 = (p) => { const d = String(p || "").replace(/\D/g, "").slice(-9); return d ? "0" + d : ""; };
   const ph9 = (p) => String(p || "").replace(/\D/g, "").slice(-9);
@@ -3065,29 +3065,35 @@
     }
   }
 
-  function getRecentDuplicate(phone, excludeCode) {
+  function inspectPhoneHistory(phone, excludeCode) {
     const p9 = ph9(phone);
-    if (p9.length < 8) return null;
+    if (p9.length < 8) return { type: "none" };
     const cutoff = Date.now() - RS_DUP_MS;
-    // 1. Sent log (7 days)
+    // 1. Sent by resend within 7 days
     const hitLog = rsGetSentLog().find((x) => ph9(x.phone) === p9 && x.code !== excludeCode);
-    if (hitLog) return { source: "سجل 7 أيام", code: hitLog.code, at: hitLog.at };
-    // 2. Pending tickets (currently waiting in Nawris/ERP)
+    if (hitLog) return { type: "block", source: "أُعيد إرساله خلال 7 أيام", code: hitLog.code, count: 1 };
+    // 2. Currently in pending resend list within 7 days
     const hitPend = (rs.pending || []).find((x) => ph9(x.phone) === p9 && x.code !== excludeCode && (!x.at || new Date(x.at).getTime() >= cutoff));
-    if (hitPend) return { source: "التذاكر المعلقة", code: hitPend.code, at: hitPend.at };
-    // 3. Full check across ALL Nawris parcels (normal + resent, all statuses in last 30 days)
+    if (hitPend) return { type: "block", source: "في قائمة الإرسال المعلّقة", code: hitPend.code, count: 1 };
+    // 3. Full history across ALL Nawris parcels (last 30 days)
     const nwHits = (nw.list || []).filter((x) => ph9(x.phone) === p9 && x.code !== excludeCode);
-    if (nwHits.length) {
-      const activeHit = nwHits.find((x) => [1, 2, 3, 4, 7, 8, 10, 13, 14, 16, 17, 20, 22, 23].includes(x.statusCode));
-      if (activeHit) return { source: `مبعوثة من قبل في النورس (${activeHit.status || "نشط"})`, code: activeHit.code, at: "" };
-      const openRet = nwHits.find((x) => [5, 15, 18, 19].includes(x.statusCode));
-      if (openRet) return { source: `مبعوثة من قبل ومرتجعة (${openRet.status || "مرتجع"})`, code: openRet.code, at: "" };
-      const retList = nwHits.filter((x) => [6, 11, 12, 21].includes(x.statusCode));
-      if (retList.length >= 2) return { source: `زبون مرتجعات متكررة (${retList.length} مرتجعات في النورس)`, code: retList[0].code, at: "" };
-      if (retList.length === 1) return { source: `مبعوثة من قبل ومرتجعة (${retList[0].status || "مرتجع"})`, code: retList[0].code, at: "" };
-      return { source: `موجودة من قبل في النورس (${nwHits[0].status || "؟"})`, code: nwHits[0].code, at: "" };
-    }
-    return null;
+    if (!nwHits.length) return { type: "none" };
+
+    // Active / in-flight parcels or recent open returns -> hard block (manual unlock allowed!)
+    const activeHit = nwHits.find((x) => [1, 2, 3, 4, 10, 13, 14, 16, 17, 20, 22, 23].includes(x.statusCode));
+    if (activeHit) return { type: "block", source: `مبعوثة حالياً في النورس (${activeHit.status || "نشط"})`, code: activeHit.code, count: nwHits.length };
+    const openRet = nwHits.find((x) => [5, 15, 18, 19].includes(x.statusCode));
+    if (openRet) return { type: "block", source: `مبعوثة مؤخراً ومرتجعة (${openRet.status || "مرتجع"})`, code: openRet.code, count: nwHits.length };
+
+    // Loyal repeat buyer who ALREADY received -> NEVER block (route to review so never-sent stays pure!)
+    const delHits = nwHits.filter((x) => [7, 8].includes(x.statusCode));
+    if (delHits.length) return { type: "repeat_ok", source: "زبون سابق استلم من قبل", code: delHits[0].code, count: delHits.length };
+
+    // Old closed return(s) -> do NOT block (route to review for owner decision!)
+    const oldRets = nwHits.filter((x) => [6, 11, 12, 21].includes(x.statusCode));
+    if (oldRets.length) return { type: "repeat_warn", source: `له مرتجع قديم (${oldRets.length})`, code: oldRets[0].code, count: oldRets.length };
+
+    return { type: "repeat_warn", source: `له طلب سابق (${nwHits[0].status || "؟"})`, code: nwHits[0].code, count: nwHits.length };
   }
 
   // Evaluate each matched pair into 3 clean buckets: ready / review / blocked
@@ -3127,19 +3133,37 @@
         }
       }
       const p9 = ph9(o.phone);
-      const dupExt = getRecentDuplicate(o.phone, r.code);
+      const hist = inspectPhoneHistory(o.phone, r.code);
+      const unlocked = p9 && rs.unlockedPhones.has(p9);
       const dupBatch = p9 && seenPhones.has(p9) ? seenPhones.get(p9) : null;
       if (p9 && !seenPhones.has(p9)) seenPhones.set(p9, r.code);
       const cityWarn = detectCityMismatch(r.gov || o.city, isTripoli ? "" : (p.zone != null ? p.zone : o.addr));
       const alreadyResent = /N$/i.test(String(r.code || ""));
-      const blockedReason = dupExt
-        ? `${dupExt.source} #${dupExt.code}`
-        : dupBatch
-          ? `مكرر داخل نفس الدفعة (مع #${dupBatch})`
-          : cityWarn || "";
-      const bucket = blockedReason ? "blocked" : (isTripoli && tripoliStatus !== "exact" ? "review" : "ready");
+      let blockedReason = "";
+      let canUnlock = false;
+      let repeatBadge = "";
+      let repeatKind = "";
+      if (hist.type === "block" && !unlocked) {
+        blockedReason = `${hist.source} #${hist.code}`;
+        canUnlock = true;
+      } else if (dupBatch) {
+        blockedReason = `مكرر داخل نفس الدفعة (مع #${dupBatch})`;
+      } else if (cityWarn) {
+        blockedReason = cityWarn;
+      } else if (hist.type === "block" && unlocked) {
+        repeatBadge = `🔓 تم السماح يدوياً (${hist.source} #${hist.code})`;
+        repeatKind = "warn";
+      } else if (hist.type === "repeat_ok") {
+        repeatBadge = `🌟 ${hist.source} (#${hist.code}${hist.count > 1 ? " · ×" + hist.count : ""})`;
+        repeatKind = "ok";
+      } else if (hist.type === "repeat_warn") {
+        repeatBadge = `🔁 ${hist.source} (#${hist.code})`;
+        repeatKind = "warn";
+      }
+      const isReview = !blockedReason && ((isTripoli && tripoliStatus !== "exact") || !!repeatBadge);
+      const bucket = blockedReason ? "blocked" : (isReview ? "review" : "ready");
       const autoCheck = bucket === "ready";
-      const enriched = { ...p, _isTripoli: isTripoli, _oZone: oZone, _rZone: rZone, _tripoliStatus: tripoliStatus, _blocked: blockedReason, _alreadyResent: alreadyResent, _autoCheck: autoCheck, _bucket: bucket };
+      const enriched = { ...p, _p9: p9, _isTripoli: isTripoli, _oZone: oZone, _rZone: rZone, _tripoliStatus: tripoliStatus, _blocked: blockedReason, _canUnlock: canUnlock, _repeatBadge: repeatBadge, _repeatKind: repeatKind, _alreadyResent: alreadyResent, _autoCheck: autoCheck, _bucket: bucket };
       if (bucket === "ready") ready.push(enriched);
       else if (bucket === "review") review.push(enriched);
       else blocked.push(enriched);
@@ -3177,18 +3201,18 @@
       tile(c.company == null ? "—" : c.company, c.company == null ? "راجع في الشركة (ما كاينش فالـAPI)" : "راجع في الشركة", "📦", "soft", ""),
       tile(c.branch, "راجع في الفرع", "📦", "soft", ""),
       tile(c.orders, `طلبيات آخر ${m.hours} ساعة`, "🛒", "soft", ""),
-      tile(ready.length, "🟢 جاهز 100%", "♻️", "ok", ""),
-      tile(review.length, "🟡 مراجعة وطرابلس", "📍", "hot", ""),
+      tile(ready.length, "🟢 لم تُرسل من قبل", "♻️", "ok", ""),
+      tile(review.length, "🟡 مراجعة ومكرر", "📍", "hot", ""),
       ...(smartHits ? [tile(smartHits, "صحّحها المحلّل الذكي", "🧠", "soft", "")] : []),
     ].join("");
 
     const indexed = valid.map((p, i) => ({ p, i })).filter(({ p }) => p._bucket === rs.viewTab);
     if (!indexed.length) {
       const emptyMsg = rs.viewTab === "ready"
-        ? "لا توجد أزواج جاهزة 100% حالياً — افحص تبويب « 🟡 مراجعة وطرابلس »."
+        ? "لا توجد طلبيات جديدة لم تُرسل من قبل حالياً — افحص تبويب « 🟡 مراجعة / مكرر وطرابلس »."
         : rs.viewTab === "review"
-          ? "لا توجد طرود بحاجة لمراجعة."
-          : "لا توجد طرود موقوفة بالحارس.";
+          ? "لا توجد طلبيات بحاجة لمراجعة."
+          : "لا توجد طلبيات مبعوثة حالياً أو موقوفة.";
       $("rsPairs").innerHTML = `<div class="empty">${emptyMsg}</div>`;
     } else {
       const selectableIdxs = indexed.filter(({ p }) => !p._blocked).map(({ i }) => i);
@@ -3198,7 +3222,11 @@
           const o = p.order, r = p.ret;
           const rowCls = p._blocked ? "rs-blocked" : (p._bucket === "review" || p._alreadyResent ? "rs-warn-row" : "");
           const badges = [];
-          if (p._blocked) badges.push(`<span class="pill r">🛡️ ${esc(p._blocked)}</span>`);
+          if (p._blocked) {
+            badges.push(`<span class="pill r">🛡️ ${esc(p._blocked)}</span>`);
+            if (p._canUnlock && p._p9) badges.push(`<button type="button" class="rs-mode-btn" data-rsunlock="${esc(p._p9)}">🔓 السماح (طلب ثاني)</button>`);
+          }
+          if (p._repeatBadge) badges.push(`<span class="pill ${p._repeatKind === "ok" ? "b" : "w"}">${esc(p._repeatBadge)}</span>`);
           if (p._alreadyResent) badges.push(`<span class="pill w">🔁 طرد معاد مسبقاً</span>`);
           if (p._isTripoli) {
             if (p._tripoliStatus === "exact") badges.push(`<span class="pill b">✅ نفس المنطقة (${esc(p._oZone)})</span>`);
@@ -3282,6 +3310,13 @@
     };
   }
   $("rsPairs").onclick = (e) => {
+    const ub = e.target.closest("[data-rsunlock]");
+    if (ub) {
+      rs.unlockedPhones.add(ub.dataset.rsunlock);
+      rs.viewTab = "review";
+      toast("🔓 تم السماح — نُقل الطلب إلى تبويب « مراجعة / مكرر » للتحديد");
+      return renderResend();
+    }
     const mb = e.target.closest("[data-trpmode]");
     if (!mb) return;
     const i = +mb.dataset.trpmode;
