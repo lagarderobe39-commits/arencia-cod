@@ -3022,7 +3022,8 @@
     $("rsUn").innerHTML = allUnmatched.map((u) => {
       const smart = /غير واضحة/.test(u.why || "") ? smartAnalyzeOrder(u.order) : null;
       const smartPill = smart ? ` <span class="pill g">🧠 محلّل ذكي: ${esc(smart.city)}${smart.zone ? " / " + esc(smart.zone) : ""}</span>` : "";
-      return `<div class="sub" style="padding:4px 0">• ${esc(u.order.name || "—")} — ${esc(u.order.city || "?")} — ${esc(PR[u.order.prod])} ×${u.order.qty} — <i>${esc(u.why)}</i>${smartPill} <span class="sub">(${esc(u.order.addr)})</span></div>`;
+      const phonePart = u.order.phone ? ` · 📞 <b dir="ltr">${esc(ph0(u.order.phone))}</b>` : "";
+      return `<div class="sub" style="padding:4px 0">• ${esc(u.order.name || "—")}${phonePart} — ${esc(u.order.city || "?")} — ${esc(PR[u.order.prod])} ×${u.order.qty} — <i>${esc(u.why)}</i>${smartPill} <span class="sub">(${esc(u.order.addr)})</span></div>`;
     }).join("");
 
     $("rsGoBtn").textContent = `♻️ إعادة إرسال المحددة (${rs.sel.size})`;
@@ -3229,7 +3230,7 @@
         const isTrp = isTripoliCity(x.city);
         const rowCls = (x._dupCount > 1 || x._mismatch) ? "rs-blocked" : "";
         return `<tr class="${rowCls}"><td><b dir="ltr">#${esc(x.code)}</b><div class="sub">${esc(local(x.at))}</div></td><td>${esc(x.name || "—")}<div class="sub">${esc(x.city)}</div></td>
-          <td>📞 <b dir="ltr">${esc(ph0(x.phone))}</b>${x.zone && !isTrp ? `<div class="sub">📍 ${esc(x.zone)}</div>` : (isTrp ? `<div class="sub">طرابلس: الهاتف فقط</div>` : "")}${warns.length ? `<div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px">${warns.join("")}</div>` : ""}</td>
+          <td>📞 <b dir="ltr">${esc(ph0(x.phone))}</b>${x.zone ? `<div class="sub">📍 ${esc(x.zone)}</div>` : ""}${isTrp ? `<div class="sub">طرابلس: الهاتف فقط</div>` : ""}${warns.length ? `<div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px">${warns.join("")}</div>` : ""}</td>
           <td>${x.ready ? `<span class="pill b">معاد إرساله ✓</span>` : `<span class="pill r">مازال (${esc(x.status || "?")})</span>`}</td>
           <td>${x.ready && isOwner() ? `<button class="btn" data-tk="${esc(x.code)}">🎫 إرسال التذكرة</button>` : ""}</td></tr>`;
       }).join("") + `</tbody></table></div>`;
