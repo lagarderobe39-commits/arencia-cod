@@ -1510,7 +1510,7 @@
         <button class="btn" id="rsGoBtn" hidden>♻️ إعادة إرسال المحددة</button>
       </div>
       <div class="rs-autostrip" id="rsAutoBar">
-        <span>🤖 <b>التذاكر تُفتح تلقائياً</b> بعد إعادة الإرسال · ⏰ <b>متابعة تلقائية بعد 6 ساعات</b> (لم يتم تعديل الطلبية)</span>
+        <span>🤖 <b>التذاكر تُفتح تلقائياً</b> · ⏰ <b>رد متابعة تلقائي</b> بعد 6 ساعات أو <b>فوراً</b> إذا وصل الطرد للفرع/المندوب بدون تعديل</span>
         <span class="meta" id="rsAutoStatus">جاهز للمراقبة</span>
       </div>
       <div class="rscount" id="rsCounts"></div>
@@ -2712,7 +2712,7 @@
     const delRate = finN ? Math.round((delN / finN) * 100) : 0;
     const retRate = finN ? Math.round((retN / finN) * 100) : 0;
     const cashSum = L.filter((x) => [7, 8].includes(x.statusCode)).reduce((t, x) => t + (+x.recu || 0), 0);
-    const fuActive = (typeof rsGetFollowUps === "function" ? rsGetFollowUps() : []).filter((x) => !x.resolved && !x.followUpSent).length;
+    const fuActive = (typeof rsGetFollowUps === "function" ? rsGetFollowUps() : []).filter((x) => !x.resolved && !(x.urgentCourierSent && x.followUpSent)).length;
     if ($("homeHero")) {
       const todayLabel = new Date().toLocaleDateString("ar-LY", { weekday: "long", day: "numeric", month: "long" });
       $("homeHero").innerHTML = `
@@ -2988,6 +2988,8 @@
       resolved: false,
       followUpSent: false,
       followUpAt: "",
+      urgentBranchSent: false,
+      urgentCourierSent: false,
       lastStatus: "بانتظار التعديل في النورس",
     });
     rsSaveFollowUps(list);
@@ -2998,20 +3000,27 @@
     const m = Math.floor((ms % 3600000) / 60000);
     return `متبقي ${h}س ${m}د`;
   }
+  function isFuActive(x) {
+    return !x.resolved && !(x.urgentCourierSent && x.followUpSent);
+  }
   function renderFollowUpBox() {
     const box = $("rsFuBox");
     if (!box) return;
     const list = rsGetFollowUps();
-    const active = list.filter((x) => !x.resolved && !x.followUpSent);
+    const active = list.filter(isFuActive);
     if ($("rsFuN")) $("rsFuN").textContent = active.length;
     const rows = list.map((x, idx) => {
       const elapsed = Date.now() - new Date(x.openedAt).getTime();
       const rem = RS_FOLLOWUP_MS - elapsed;
       const badge = x.resolved
-        ? `<span class="pill b">${esc(x.lastStatus || "✅ مكتمل")}</span>`
-        : x.followUpSent
-          ? `<span class="pill r">${esc(x.lastStatus || "🚨 أُرسلت متابعة 6 ساعات")}</span>`
-          : `<span class="pill w">⏳ ${esc(fmtRemain(rem))}</span>`;
+        ? `<span class="pill b">${esc(x.lastStatus || "✅ تم التعديل")}</span>`
+        : x.urgentCourierSent
+          ? `<span class="pill r">🚨 عاجل: مع المندوب</span>`
+          : x.urgentBranchSent
+            ? `<span class="pill w">⚠️ عاجل: وصل الفرع</span>`
+            : x.followUpSent
+              ? `<span class="pill r">🚨 متابعة 6 ساعات</span>`
+              : `<span class="pill w">⏳ ${esc(fmtRemain(rem))}</span>`;
       return `<div class="rs-fu-item">
         <div>
           <b dir="ltr">#${esc(x.nCode || x.code)}</b>
@@ -3036,7 +3045,7 @@
   function rsUpdateAutoUi() {
     const st = $("rsAutoStatus"), logEl = $("rsAutoLog");
     const watch = rsGetWatch();
-    const activeFu = rsGetFollowUps().filter((x) => !x.resolved && !x.followUpSent).length;
+    const activeFu = rsGetFollowUps().filter(isFuActive).length;
     if (st) {
       const parts = [];
       if (watch.length) parts.push(`⏳ بانتظار فتح التذكرة: ${watch.length}`);
@@ -3355,11 +3364,18 @@
     }
   }
 
-  // --- Automatic 6-Hour "لم يتم تعديل الطلبية" Escalation Engine ---
+  // --- Automatic Escalation Engine: 6h Timer + Urgent Branch + Urgent Courier ---
+  async function sendTicketEscalation(item, targetCode, message) {
+    try {
+      await api("POST", { action: "nw-reply", code: targetCode, message });
+    } catch {
+      await api("POST", { action: "nw-rs-ticket", code: item.code });
+    }
+  }
   async function runSixHourFollowUpCheck(manual) {
     if (rs.fuBusy || !isOwner() || demo) return;
     const list = rsGetFollowUps();
-    const pendingItems = list.filter((x) => !x.resolved && !x.followUpSent);
+    const pendingItems = list.filter(isFuActive);
     if (!pendingItems.length) {
       if (manual) toast("لا توجد تذاكر قيد متابعة 6 ساعات");
       return rsUpdateAutoUi();
@@ -3376,10 +3392,12 @@
       let resolvedCount = 0;
 
       for (const item of list) {
-        if (item.resolved || item.followUpSent) continue;
+        if (!isFuActive(item)) continue;
         const candidates = [item.nCode, item.code + "NN", item.code + "N", item.code].filter(Boolean);
         const ship = shipList.find((s) => candidates.includes(String(s.code || "").replace(/^#/, "")));
         const targetCode = (ship && ship.code) || item.nCode || item.code;
+        const infoTail = `${item.expectedPhone}${item.expectedZone ? " والمنطقة إلى " + item.expectedZone : ""}`;
+        const nameTail = item.name ? ` — الاسم: ${item.name}` : "";
 
         if (ship && item.expectedPhone && ph9(ship.phone) === ph9(item.expectedPhone)) {
           item.resolved = true;
@@ -3395,15 +3413,61 @@
           changed = true;
           continue;
         }
-        const elapsed = Date.now() - new Date(item.openedAt).getTime();
-        if (elapsed >= RS_FOLLOWUP_MS) {
-          const msg = `⚠️ لم يتم تعديل الطلبية منذ أكثر من 6 ساعات — يرجى تعديل رقم الهاتف إلى ${item.expectedPhone}${item.expectedZone ? " والمنطقة إلى " + item.expectedZone : ""}${item.name ? " — الاسم: " + item.name : ""}`;
+
+        // 1. Urgent Courier Trigger (already out with courier unedited)
+        if (ship && [4, 14, 20, 23].includes(ship.statusCode) && !item.urgentCourierSent) {
+          const msg = `🚨 عاجل جداً: الطرد خرج مع المندوب بالرقم القديم ولم يتم تعديل التذكرة! يرجى تعديل رقم الهاتف فوراً إلى ${infoTail} وإبلاغ المندوب${nameTail}`;
           try {
-            try {
-              await api("POST", { action: "nw-reply", code: targetCode, message: msg });
-            } catch {
-              await api("POST", { action: "nw-rs-ticket", code: item.code });
-            }
+            await sendTicketEscalation(item, targetCode, msg);
+            item.urgentCourierSent = true;
+            item.lastStatus = "🚨 عاجل: أُرسل رد للتذكرة (خرج للمندوب بلا تعديل)";
+            changed = true;
+            escalated++;
+            rsAddAutoLog(`🚨 رد عاجل (مع المندوب) أُرسل للطرد #${targetCode} (${item.expectedPhone})`);
+            addNotif({
+              title: `🚨 عاجل: الطرد #${targetCode} مع المندوب بلا تعديل!`,
+              body: `${item.expectedPhone || ""}${item.city ? " · " + item.city : ""}`,
+              tab: "resend",
+              icon: "🚨",
+              soundKind: "order",
+            });
+          } catch (err) {
+            rsAddAutoLog(`فشل رد عاجل (مع المندوب) #${targetCode}: ${err.message}`);
+          }
+          await new Promise((res) => setTimeout(res, 600));
+          continue;
+        }
+
+        // 2. Urgent Branch Trigger (arrived at branch about to go out unedited)
+        if (ship && ship.statusCode === 17 && !item.urgentBranchSent) {
+          const msg = `🚨 عاجل: الطرد وصل للفرع وقريب يخرج للمندوب ولم يتم تعديل الرقم بعد! يرجى تعديل رقم الهاتف فوراً إلى ${infoTail}${nameTail}`;
+          try {
+            await sendTicketEscalation(item, targetCode, msg);
+            item.urgentBranchSent = true;
+            item.lastStatus = "⚠️ عاجل: أُرسل رد للتذكرة (وصل الفرع بلا تعديل)";
+            changed = true;
+            escalated++;
+            rsAddAutoLog(`⚠️ رد عاجل (وصل الفرع) أُرسل للطرد #${targetCode} (${item.expectedPhone})`);
+            addNotif({
+              title: `⚠️ الطرد #${targetCode} وصل للفرع بلا تعديل!`,
+              body: `${item.expectedPhone || ""}${item.city ? " · " + item.city : ""}`,
+              tab: "resend",
+              icon: "⚠️",
+              soundKind: "order",
+            });
+          } catch (err) {
+            rsAddAutoLog(`فشل رد عاجل (وصل الفرع) #${targetCode}: ${err.message}`);
+          }
+          await new Promise((res) => setTimeout(res, 600));
+          continue;
+        }
+
+        // 3. 6-Hour Timer Trigger
+        const elapsed = Date.now() - new Date(item.openedAt).getTime();
+        if (elapsed >= RS_FOLLOWUP_MS && !item.followUpSent) {
+          const msg = `⚠️ لم يتم تعديل الطلبية منذ أكثر من 6 ساعات — يرجى تعديل رقم الهاتف إلى ${infoTail}${nameTail}`;
+          try {
+            await sendTicketEscalation(item, targetCode, msg);
             item.followUpSent = true;
             item.followUpAt = new Date().toISOString();
             item.lastStatus = "🚨 أُرسلت تذكرة متابعة (لم يتم تعديل الطلبية بعد 6 ساعات)";
@@ -3425,7 +3489,7 @@
       }
       if (changed) rsSaveFollowUps(list);
       else rsUpdateAutoUi();
-      if (manual) toast(`🔄 تم الفحص: ${resolvedCount} معدّلة · ${escalated} متابعة أُرسلت`);
+      if (manual) toast(`🔄 تم الفحص: ${resolvedCount} معدّلة · ${escalated} رد عاجل أُرسل`);
     } catch (err) {
       if (manual) toast("❌ " + err.message);
     } finally {
@@ -3436,7 +3500,7 @@
   function rsStartBackgroundLoops() {
     if (rsGetWatch().length) scheduleAutoTicketPoll(4000);
     if (rs.fuTimer) clearInterval(rs.fuTimer);
-    if (rsGetFollowUps().some((x) => !x.resolved && !x.followUpSent)) {
+    if (rsGetFollowUps().some(isFuActive)) {
       setTimeout(() => runSixHourFollowUpCheck(false), 12000);
     }
     rs.fuTimer = setInterval(() => {
@@ -3522,7 +3586,7 @@
       }
       if (e.target.id === "rsFuCheckBtn") return runSixHourFollowUpCheck(true);
       if (e.target.id === "rsFuCleanBtn") {
-        rsSaveFollowUps(rsGetFollowUps().filter((x) => !x.resolved && !x.followUpSent));
+        rsSaveFollowUps(rsGetFollowUps().filter(isFuActive));
         toast("🧹 تم مسح التذاكر المكتملة");
         return;
       }
