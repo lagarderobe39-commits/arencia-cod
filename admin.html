@@ -1510,7 +1510,7 @@
         <button class="btn" id="rsGoBtn" hidden>♻️ إعادة إرسال المحددة</button>
       </div>
       <div class="rs-autostrip" id="rsAutoBar">
-        <span>🤖 <b>التذاكر تُفتح تلقائياً</b> · 🛡️ <b>فحص كل طرود النورس قبل الإرسال</b> · ⏰ <b>رد متابعة تلقائي</b> بعد 6 ساعات أو <b>فوراً</b> عند الوصول للفرع/المندوب</span>
+        <span>🤖 <b>التذاكر تُفتح تلقائياً</b> · 🗺️ <b>خارج طرابلس:</b> 🥇 نفس المنطقة ← 🥈 نفس المدينة ← 🥉 نفس الفرع · ⏰ <b>رد متابعة تلقائي</b> بعد 6 ساعات أو فوراً بالفرع/المندوب</span>
         <span class="meta" id="rsAutoStatus">جاهز للمراقبة</span>
       </div>
       <div class="rscount" id="rsCounts"></div>
@@ -2785,7 +2785,7 @@
   const RS_FOLLOWUP_KEY = "rs_ticket_followup_v1";
   const RS_FOLLOWUP_MS = 6 * 3600 * 1000;
 
-  let rs = { match: null, pending: null, sel: new Set(), loading: false, autoTimer: null, autoBusy: false, fuTimer: null, fuBusy: false, viewTab: "ready", zoneOverrides: {}, unlockedPhones: new Set() };
+  let rs = { match: null, pending: null, sel: new Set(), loading: false, autoTimer: null, autoBusy: false, fuTimer: null, fuBusy: false, viewTab: "ready", zoneOverrides: {}, zoneEdits: {}, unlockedPhones: new Set() };
   const PR = { arencia: "Arencia", retinal: "رتينال", other: "منتج آخر" };
   const ph0 = (p) => { const d = String(p || "").replace(/\D/g, "").slice(-9); return d ? "0" + d : ""; };
   const ph9 = (p) => String(p || "").replace(/\D/g, "").slice(-9);
@@ -2858,7 +2858,71 @@
     ["سرت", ["سرت"]],
     ["غريان", ["غريان"]],
     ["المرج", ["المرج"]],
+    ["القطرون", ["القطرون", "قطرون"]],
+    ["مرزق", ["مرزق"]],
+    ["أوباري", ["اوباري", "او باري", "أوباري"]],
+    ["شحات", ["شحات"]],
+    ["سلوق", ["سلوق"]],
+    ["طلميثة", ["طلميثه", "طلميثة"]],
+    ["توكرة", ["توكره", "توكرة"]],
+    ["تراغن", ["تراغن"]],
+    ["أم الأرانب", ["ام الارانب", "أم الأرانب"]],
+    ["سوسة", ["سوسه", "سوسة"]],
+    ["القبة", ["القبه", "القبة"]],
+    ["البريقة", ["البريقه", "البريقة"]],
+    ["جالو", ["جالو"]],
+    ["أوجلة", ["اوجله", "أوجلة"]],
+    ["الكفرة", ["الكفره", "الكفرة"]],
+    ["الجفرة", ["الجفره", "الجفرة", "هون", "ودان", "سوكنه"]],
+    ["مسلاتة", ["مسلاته", "مسلاتة"]],
+    ["صرمان", ["صرمان"]],
+    ["الجميل", ["الجميل"]],
+    ["رقدالين", ["رقدالين"]],
+    ["نالوت", ["نالوت"]],
+    ["غات", ["غات"]],
   ];
+  const NAWRIS_BRANCH_GROUPS = {
+    "فرع بنغازي": ["بنغازي", "البيضاء", "شحات", "المرج", "الأبيار", "توكرة", "سلوق", "قمينس", "طلميثة", "درنة", "طبرق", "القبة", "سوسة"],
+    "فرع سبها": ["سبها", "القطرون", "مرزق", "أوباري", "براك / الشاطئ", "تراغن", "أم الأرانب", "غات"],
+    "فرع مصراتة": ["مصراتة", "زليتن", "الخمس", "مسلاتة", "بني وليد", "سرت", "ترهونة"],
+    "فرع الزاوية": ["الزاوية", "صبراتة", "صرمان", "العجيلات", "زوارة", "الجميل", "رقدالين", "غريان", "نالوت", "غدامس"],
+    "فرع أجدابيا": ["أجدابيا", "الزويتينة", "البريقة", "جالو", "أوجلة", "الكفرة"],
+    "فرع الجفرة": ["الجفرة"],
+  };
+  function canonicalCity(s) {
+    const n = normAr(s);
+    if (!n) return "";
+    for (const [canonical, aliases] of LIBYA_CITIES_MAP) {
+      if (aliases.some((a) => n.includes(normAr(a)))) return canonical;
+    }
+    return "";
+  }
+  function getNawrisBranch(s) {
+    if (!s || isTripoliCity(s)) return "";
+    const city = canonicalCity(s);
+    if (city) {
+      for (const [branch, cities] of Object.entries(NAWRIS_BRANCH_GROUPS)) {
+        if (cities.includes(city)) return branch;
+      }
+    }
+    const n = normAr(s);
+    if (n.includes("بنغازي")) return "فرع بنغازي";
+    if (n.includes("سبها")) return "فرع سبها";
+    if (n.includes("مصرات") || n.includes("الخمس") || n.includes("زليتن")) return "فرع مصراتة";
+    if (n.includes("الزاوي")) return "فرع الزاوية";
+    if (n.includes("اجدابي")) return "فرع أجدابيا";
+    if (n.includes("الجفر")) return "فرع الجفرة";
+    return "";
+  }
+  function nonTripoliSameArea(orderAddr, retArea, cityName) {
+    const oNorm = normAr(orderAddr);
+    let rNorm = normAr(retArea);
+    if (!oNorm || !rNorm) return false;
+    const stop = new Set(["منطقه", "شارع", "طريق", "حي", "ضواحي", "قرب", "بالقرب", "فرع", "ليبيا", "وسط", "المدينه", "البلد"]);
+    if (cityName) normAr(cityName).split(" ").forEach((w) => stop.add(w));
+    const tokens = rNorm.split(" ").filter((w) => w.length >= 3 && !stop.has(w));
+    return tokens.some((tok) => oNorm.includes(tok));
+  }
   const MAJOR_CITIES = [
     "طرابلس", "بنغازي", "مصراتة", "سبها", "البيضاء", "أجدابيا", "بني وليد",
     "ترهونة", "طبرق", "زوارة", "صبراتة", "الخمس", "زليتن", "الزاوية",
@@ -2930,7 +2994,10 @@
       if (normAr(baseCity).includes(normAr(other))) continue;
       if (baseCity === "طرابلس" && other === "طرابلس") continue;
       const on = normAr(other);
-      // Flag strongly when address starts with a different major city (e.g. Benghazi order with "مصراتة شارع بنغازي")
+      // Allow same Nawris branch pairs (e.g. Benghazi <-> Al-Bayda, Sabha <-> Al-Qatrun)
+      const b1 = getNawrisBranch(baseCity), b2 = getNawrisBranch(other);
+      if (b1 && b2 && b1 === b2) continue;
+      // Flag strongly when address starts with a different major city in a different branch (e.g. Benghazi vs Misrata)
       if (firstWord === on || firstTwo === on) {
         return `⚠️ تضارب مدينة: ${baseCity} ≠ ${other}`;
       }
@@ -3163,12 +3230,102 @@
       const isReview = !blockedReason && ((isTripoli && tripoliStatus !== "exact") || !!repeatBadge);
       const bucket = blockedReason ? "blocked" : (isReview ? "review" : "ready");
       const autoCheck = bucket === "ready";
-      const enriched = { ...p, _p9: p9, _isTripoli: isTripoli, _oZone: oZone, _rZone: rZone, _tripoliStatus: tripoliStatus, _blocked: blockedReason, _canUnlock: canUnlock, _repeatBadge: repeatBadge, _repeatKind: repeatKind, _alreadyResent: alreadyResent, _autoCheck: autoCheck, _bucket: bucket };
+      // 3-tier priority ranking outside Tripoli: 1=same area, 2=same city, 3=same Nawris branch
+      let priority = 2, prioLabel = "", prioCls = "";
+      if (!isTripoli) {
+        const oCityC = canonicalCity(o.city || o.addr) || o.city || "";
+        const rCityC = canonicalCity(r.gov) || r.gov || "";
+        const oBr = getNawrisBranch(oCityC);
+        const rBr = getNawrisBranch(rCityC || r.gov);
+        if (oCityC && rCityC && oCityC === rCityC && r.area && nonTripoliSameArea(o.addr, r.area, oCityC)) {
+          priority = 1; prioLabel = "🥇 أولوية 1: نفس المنطقة"; prioCls = "b";
+        } else if (oCityC && rCityC && oCityC === rCityC) {
+          priority = 2; prioLabel = "🥈 أولوية 2: نفس المدينة"; prioCls = "";
+        } else if (oBr && rBr && oBr === rBr) {
+          priority = 3; prioLabel = `🥉 أولوية 3: نفس الفرع (${oBr})`; prioCls = "g";
+        } else {
+          priority = 2; prioLabel = "🥈 أولوية 2: نفس المدينة"; prioCls = "";
+        }
+      }
+      const enriched = { ...p, _p9: p9, _isTripoli: isTripoli, _oZone: oZone, _rZone: rZone, _tripoliStatus: tripoliStatus, _blocked: blockedReason, _canUnlock: canUnlock, _repeatBadge: repeatBadge, _repeatKind: repeatKind, _alreadyResent: alreadyResent, _autoCheck: autoCheck, _bucket: bucket, _priority: priority, _prioLabel: prioLabel, _prioCls: prioCls };
       if (bucket === "ready") ready.push(enriched);
       else if (bucket === "review") review.push(enriched);
       else blocked.push(enriched);
     }
-    return { valid: [...ready, ...review, ...blocked], ready, review, blocked, blockedZone };
+
+    // Safe Same-Branch Recovery from unmatched orders using live Nawris returns pool (branch first!)
+    const promotedUnmatched = new Set();
+    const usedRetCodes = new Set(rawPairs.map((p) => p.ret && p.ret.code).filter(Boolean));
+    const pendCodes = new Set((rs.pending || []).map((x) => x.code));
+    if (Array.isArray(nw.list)) {
+      const availRets = nw.list
+        .filter((x) => (x.statusCode === 19 || x.statusCode === 5) && !usedRetCodes.has(x.code) && !pendCodes.has(x.code) && !isTripoliCity(x.branch))
+        .sort((a, b) => (a.statusCode === 19 ? 0 : 1) - (b.statusCode === 19 ? 0 : 1));
+      const rawUnmatched = (matchObj && matchObj.unmatched) || [];
+      for (let ui = 0; ui < rawUnmatched.length; ui++) {
+        const u = rawUnmatched[ui] || {};
+        const o = u.order || {};
+        if (!o.prod || o.prod === "other") continue;
+        const p9 = ph9(o.phone);
+        if (p9.length < 8) continue;
+        const smart = smartAnalyzeOrder(o);
+        const oCityC = canonicalCity(o.city) || (smart && smart.city) || "";
+        if (!oCityC || isTripoliCity(oCityC)) continue;
+        const oBr = getNawrisBranch(oCityC);
+        if (!oBr) continue;
+        // Prefer same city inside the branch, then branch return (19) over company return (5)
+        const candIdx = availRets.findIndex((x) => getNawrisBranch(x.branch) === oBr && canonicalCity(x.branch) === oCityC);
+        const fallbackIdx = candIdx >= 0 ? candIdx : availRets.findIndex((x) => getNawrisBranch(x.branch) === oBr);
+        if (fallbackIdx < 0) continue;
+        const cand = availRets.splice(fallbackIdx, 1)[0];
+        usedRetCodes.add(cand.code);
+        promotedUnmatched.add(ui);
+        const sameCity = canonicalCity(cand.branch) === oCityC;
+        const hist = inspectPhoneHistory(o.phone, cand.code);
+        const unlocked = rs.unlockedPhones.has(p9);
+        const dupBatch = seenPhones.has(p9) ? seenPhones.get(p9) : null;
+        if (!seenPhones.has(p9)) seenPhones.set(p9, cand.code);
+        let blockedReason = "", canUnlock = false, repeatBadge = "", repeatKind = "";
+        if (hist.type === "block" && !unlocked) { blockedReason = `${hist.source} #${hist.code}`; canUnlock = true; }
+        else if (dupBatch) blockedReason = `مكرر داخل نفس الدفعة (مع #${dupBatch})`;
+        else if (hist.type === "block" && unlocked) { repeatBadge = `🔓 تم السماح يدوياً (${hist.source} #${hist.code})`; repeatKind = "warn"; }
+        else if (hist.type === "repeat_ok") { repeatBadge = `🌟 ${hist.source} (#${hist.code})`; repeatKind = "ok"; }
+        else if (hist.type === "repeat_warn") { repeatBadge = `🔁 ${hist.source} (#${hist.code})`; repeatKind = "warn"; }
+        const prio = sameCity ? 2 : 3;
+        const prioLabel = sameCity
+          ? `🥈 أولوية 2: نفس المدينة (${oCityC})`
+          : `🥉 أولوية 3: نفس الفرع (${oBr}: ${oCityC} ← ${cand.branch || oBr})`;
+        const synth = {
+          order: { ...o, city: oCityC },
+          ret: { code: cand.code, where: cand.statusCode === 19 ? "فرع" : "شركة", gov: cand.branch || oBr, area: "", hasZone: true, summary: "تحقق من المنتج بالتفاصيل ›", amount: cand.recu || "؟", prod: o.prod, qty: o.qty, city: cand.branch || oBr },
+          options: 1,
+          zone: [oCityC, o.addr].filter(Boolean).join(" — "),
+          _sameBranchRecovered: true,
+          _p9: p9,
+          _isTripoli: false,
+          _oZone: "",
+          _rZone: "",
+          _tripoliStatus: "none",
+          _blocked: blockedReason,
+          _canUnlock: canUnlock,
+          _repeatBadge: repeatBadge || "💡 تحقق من المنتج في «التفاصيل ›» قبل التحديد",
+          _repeatKind: repeatKind || "warn",
+          _alreadyResent: /N$/i.test(String(cand.code || "")),
+          _autoCheck: false,
+          _bucket: blockedReason ? "blocked" : "review",
+          _priority: prio,
+          _prioLabel: prioLabel,
+          _prioCls: sameCity ? "" : "g",
+        };
+        if (blockedReason) blocked.push(synth);
+        else review.push(synth);
+      }
+    }
+
+    const byPrio = (a, b) => ((a._priority || 9) - (b._priority || 9)) || ((a.ret && a.ret.where === "فرع" ? 0 : 1) - (b.ret && b.ret.where === "فرع" ? 0 : 1));
+    ready.sort(byPrio);
+    review.sort(byPrio);
+    return { valid: [...ready, ...review, ...blocked], ready, review, blocked, blockedZone, promotedUnmatched };
   }
 
   function renderResend() {
@@ -3176,7 +3333,7 @@
     $("rsGoBtn").hidden = !isOwner() || !rs.match || !rs.match.pairs.length;
     if (!rs.match) return;
     const m = rs.match, c = m.counts;
-    const { valid, ready, review, blocked, blockedZone } = evaluatePairs(m);
+    const { valid, ready, review, blocked, blockedZone, promotedUnmatched } = evaluatePairs(m);
     rs._evalPairs = valid;
 
     // Clean stale selections referencing blocked/missing indices
@@ -3227,24 +3384,27 @@
             if (p._canUnlock && p._p9) badges.push(`<button type="button" class="rs-mode-btn" data-rsunlock="${esc(p._p9)}">🔓 السماح (طلب ثاني)</button>`);
           }
           if (p._repeatBadge) badges.push(`<span class="pill ${p._repeatKind === "ok" ? "b" : "w"}">${esc(p._repeatBadge)}</span>`);
+          if (p._prioLabel) badges.push(`<span class="pill ${p._prioCls}">${esc(p._prioLabel)}</span>`);
           if (p._alreadyResent) badges.push(`<span class="pill w">🔁 طرد معاد مسبقاً</span>`);
           if (p._isTripoli) {
             if (p._tripoliStatus === "exact") badges.push(`<span class="pill b">✅ نفس المنطقة (${esc(p._oZone)})</span>`);
             else if (p._tripoliStatus === "unknown_ret_zone") badges.push(`<span class="pill w">⚠️ منطقة المرتجع غير ظاهرة — اختر الهاتف فقط أو + المنطقة</span>`);
           }
+          const editedZone = rs.zoneEdits[r.code];
+          const zoneInitVal = editedZone != null ? editedZone : (p.zone != null ? p.zone : (o.addr || ""));
           const trpWithZone = !!rs.zoneOverrides[r.code];
           const ticketCell = p._isTripoli
             ? `📞 <b dir="ltr">${esc(ph0(o.phone))}</b>` +
               (p._bucket === "review"
                 ? `<div><button type="button" class="rs-mode-btn" data-trpmode="${i}">${trpWithZone ? "📍 هاتف + منطقة" : "📞 هاتف فقط"}</button></div>` +
-                  (trpWithZone ? `<input type="text" data-zone="${i}" value="${esc(p.zone != null ? p.zone : (o.addr || ""))}" placeholder="المنطقة الجديدة" style="margin-top:4px">` : "")
+                  (trpWithZone ? `<input type="text" data-zone="${i}" value="${esc(zoneInitVal)}" placeholder="المنطقة الجديدة" style="margin-top:4px">` : "")
                 : `<div class="sub">طرابلس: <b>الهاتف فقط</b></div>`)
-            : `📞 <b dir="ltr">${esc(ph0(o.phone))}</b>${r.hasZone ? `<br><input type="text" data-zone="${i}" value="${esc(p.zone != null ? p.zone : o.addr)}" placeholder="المنطقة الجديدة">` : `<div class="sub">ولاية بلا مناطق: الهاتف فقط</div>`}`;
+            : `📞 <b dir="ltr">${esc(ph0(o.phone))}</b>${r.hasZone ? `<br><input type="text" data-zone="${i}" value="${esc(zoneInitVal)}" placeholder="المنطقة الجديدة">` : `<div class="sub">ولاية بلا مناطق: الهاتف فقط</div>`}`;
           return `<tr class="${rowCls}">
             <td><input type="checkbox" data-rs="${i}" ${rs.sel.has(i) ? "checked" : ""} ${p._blocked ? "disabled" : ""}></td>
             <td><b>${esc(o.name || "—")}</b> <span class="sub" dir="ltr">${esc(ph0(o.phone))}</span> <span class="pill ${o.src === "plat" ? "b" : ""}">${o.src === "plat" ? "Auraly" : "NN"}</span><br><span class="pill">${esc(o.city)}</span> ${esc(PR[o.prod])} ×${o.qty}<div class="sub">${esc(o.addr)} · ${esc(o.created.slice(5, 16))}</div>${badges.length ? `<div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px">${badges.join("")}</div>` : ""}</td>
             <td class="rsarrow">←</td>
-            <td><b dir="ltr">#${esc(r.code)}</b> <span class="pill ${r.where === "فرع" ? "b" : ""}">راجع في ${esc(r.where === "فرع" ? "الفرع" : "الشركة")}</span><div class="sub">${esc(r.gov)}${r.hasZone ? " / " + esc(r.area) : ""} · ${esc(r.summary || PR[r.prod])} · ${esc(r.amount)} د.ل</div><div class="sub">بدائل: ${p.options}</div></td>
+            <td><b dir="ltr">#${esc(r.code)}</b> <span class="pill ${r.where === "فرع" ? "b" : ""}">راجع في ${esc(r.where === "فرع" ? "الفرع" : "الشركة")}</span><div class="sub">${esc(r.gov)}${r.hasZone ? " / " + esc(r.area) : ""} · ${esc(r.summary || PR[r.prod])} · ${esc(r.amount)} د.ل</div><div class="sub">بدائل: ${p.options} · <button type="button" class="rs-mode-btn" data-nd="${esc(r.code)}">التفاصيل ›</button></div></td>
             <td>${ticketCell}</td>
           </tr>`;
         }).join("") + `</tbody></table>`;
@@ -3252,7 +3412,8 @@
 
     const usedCodes = new Set(valid.map((v) => v.ret && v.ret.code).filter(Boolean));
     const pendCodes = new Set((rs.pending || []).map((x) => x.code));
-    const allUnmatched = [...blockedZone, ...(m.unmatched || [])];
+    const remainingUnmatched = (m.unmatched || []).filter((_, ui) => !promotedUnmatched || !promotedUnmatched.has(ui));
+    const allUnmatched = [...blockedZone, ...remainingUnmatched];
     $("rsUnBox").hidden = !allUnmatched.length;
     $("rsUnN").textContent = allUnmatched.length;
     $("rsUn").innerHTML = allUnmatched.map((u) => {
@@ -3347,6 +3508,7 @@
     const i = +e.target.dataset.zone;
     if (e.target.dataset.zone != null && rs._evalPairs && rs._evalPairs[i]) {
       const code = rs._evalPairs[i].ret.code;
+      rs.zoneEdits[code] = e.target.value;
       const orig = (rs.match.pairs || []).find((x) => x.ret.code === code);
       if (orig) orig.zone = e.target.value;
     }
@@ -3569,7 +3731,8 @@
       const isTrp = p._isTripoli;
       const trpZoneOn = isTrp && !!rs.zoneOverrides[p.ret.code];
       const useZone = isTrp ? trpZoneOn : p.ret.hasZone;
-      const zoneVal = useZone ? (p.zone != null ? p.zone : p.order.addr) : "";
+      const editedZ = rs.zoneEdits[p.ret.code];
+      const zoneVal = useZone ? (editedZ != null ? editedZ : (p.zone != null ? p.zone : p.order.addr)) : "";
       items.push({
         code: p.ret.code,
         where: p.ret.where,
