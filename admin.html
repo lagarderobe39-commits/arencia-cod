@@ -1502,7 +1502,7 @@
           <option value="24">آخر 24 ساعة</option>
           <option value="48" selected>آخر 48 ساعة</option>
           <option value="72">آخر 72 ساعة (3 أيام)</option>
-          <option value="168">آخر 7 أيام</option>
+          <option value="96">آخر 96 ساعة (4 أيام)</option>
           <option value="12">آخر 12 ساعة</option>
         </select>
         <button class="btn" id="rsMatchBtn">🔍 طابق المرتجعات مع الطلبيات</button>
@@ -2007,7 +2007,7 @@
     queue: ["قائمة الاتصال الفوري", "الطلبيات الجاهزة للتأكيد والاتصال بالزبائن"],
     orders: ["إدارة الطلبيات", "مراجعة الطلبات، التحقق من الجاهزية، والإرسال للنورس"],
     nawris: ["مركز تتبع النورس", "متابعة حالة الطرود، المناديب، والمرتجعات الحية"],
-    resend: ["♻️ إعادة الإرسال الذكية", "مطابقة طرابلس بالمنطقة فقط، حارس 7 أيام، وفتح تذاكر تلقائي"],
+    resend: ["♻️ إعادة الإرسال الذكية", "مطابقة طرابلس بالمنطقة فقط، حارس 4 أيام، وفتح تذاكر تلقائي"],
     abandon: ["السلات المتروكة", "استعادة الزبائن الذين لم يكملوا الطلب"],
     profit: ["الأرباح والحملات", "صافي الربح وتقييم أداء الحملات والمواضع"],
     settings: ["إعدادات النظام", "الربط، الفريق، قوالب واتساب، وأتمتة المتجر"],
@@ -2564,7 +2564,7 @@
       const [j] = await Promise.all([
         api("POST", { action: "nawris-prepare", key: nwRow._key }),
         (!Array.isArray(nw.list) || Date.now() - (nw.loadedAt || 0) > 5 * 60 * 1000)
-          ? api("POST", { action: "nw-list", days: 30 }).then((res) => {
+          ? api("POST", { action: "nw-list", days: 4 }).then((res) => {
               if (res && Array.isArray(res.shipments)) { nw.list = res.shipments; nw.statuses = res.statuses || nw.statuses || {}; nw.loadedAt = Date.now(); }
             }).catch(() => null)
           : Promise.resolve(null),
@@ -2601,7 +2601,7 @@
     try {
       await Promise.all([
         (!Array.isArray(nw.list) || Date.now() - (nw.loadedAt || 0) > 5 * 60 * 1000)
-          ? api("POST", { action: "nw-list", days: 30 }).then((res) => {
+          ? api("POST", { action: "nw-list", days: 4 }).then((res) => {
               if (res && Array.isArray(res.shipments)) { nw.list = res.shipments; nw.statuses = res.statuses || nw.statuses || {}; nw.loadedAt = Date.now(); }
             }).catch(() => null)
           : Promise.resolve(null),
@@ -2817,7 +2817,7 @@
   document.addEventListener("click", (e) => { if (e.target.id === "nwFClear") { nw.codes = null; nw.codesLabel = ""; renderNw(); } });
 
   // =================== ♻️ RENVOI DES RETOURS (PRO) ===================
-  const RS_DUP_DAYS = 7;
+  const RS_DUP_DAYS = 4;
   const RS_DUP_MS = RS_DUP_DAYS * 86400000;
   const RS_SENT_KEY = "rs_sent_log_v1";
   const RS_WATCH_KEY = "rs_auto_watch_v1";
@@ -3203,7 +3203,7 @@
     const cutoff = Date.now() - RS_DUP_MS;
     // 1. Sent by resend within 7 days
     const hitLog = rsGetSentLog().find((x) => ph9(x.phone) === p9 && x.code !== excludeCode);
-    if (hitLog) return { type: "block", source: "أُعيد إرساله خلال 7 أيام", code: hitLog.code, count: 1 };
+    if (hitLog) return { type: "block", source: "أُعيد إرساله خلال 4 أيام", code: hitLog.code, count: 1 };
     // 2. Currently in pending resend list within 7 days
     const hitPend = (rs.pending || []).find((x) => ph9(x.phone) === p9 && x.code !== excludeCode && (!x.at || new Date(x.at).getTime() >= cutoff));
     if (hitPend) return { type: "block", source: "في قائمة الإرسال المعلّقة", code: hitPend.code, count: 1 };
@@ -3214,7 +3214,7 @@
     const hitWatch = rsGetWatch().find((x) => ph9(x.phone) === p9 && x.code !== excludeCode);
     if (hitWatch) return { type: "block", source: "أُعيد إرساله وبانتظار فتح التذكرة", code: hitWatch.code, count: 1 };
     // 2d. ERP orders already sent to Nawris within 14 days
-    const erpCutoff = Date.now() - 14 * 86400000;
+    const erpCutoff = Date.now() - RS_DUP_MS;
     const hitErp = (typeof rows !== "undefined" && Array.isArray(rows) ? rows : []).find((r) => {
       if (!r || ph9(r["Téléphone"]) !== p9) return false;
       const st = String(r["Statut"] || "");
@@ -3542,7 +3542,7 @@
       const [matchRes, pendRes, nwRes] = await Promise.all([
         demo ? Promise.resolve(demoRs()) : api("POST", { action: "nw-rs-match", hours: +$("rsHours").value }),
         demo ? Promise.resolve({ items: demoRsPending() }) : (rs.pending ? Promise.resolve({ items: rs.pending }) : api("POST", { action: "nw-rs-pending" }).catch(() => ({ items: [] }))),
-        needNw ? api("POST", { action: "nw-list", days: 30 }).catch(() => null) : Promise.resolve(null),
+        needNw ? api("POST", { action: "nw-list", days: 4 }).catch(() => null) : Promise.resolve(null),
       ]);
       if (nwRes && Array.isArray(nwRes.shipments)) {
         nw.list = nwRes.shipments;
@@ -3835,7 +3835,7 @@
       const [matchRes, pendRes, nwRes] = await Promise.all([
         api("POST", { action: "nw-rs-match", hours: 48 }),
         api("POST", { action: "nw-rs-pending" }).catch(() => ({ items: [] })),
-        api("POST", { action: "nw-list", days: 30 }).catch(() => null),
+        api("POST", { action: "nw-list", days: 4 }).catch(() => null),
       ]);
       if (nwRes && Array.isArray(nwRes.shipments)) {
         nw.list = nwRes.shipments;
