@@ -1510,8 +1510,8 @@
         <button class="btn" id="rsGoBtn" hidden>♻️ إعادة إرسال المحددة</button>
       </div>
       <div class="rs-autostrip" id="rsAutoBar">
-        <span>🤖 <b>التذاكر تُفتح تلقائياً</b> · 🗺️ <b>خارج طرابلس:</b> 🥇 نفس المنطقة ← 🥈 نفس المدينة ← 🥉 نفس الفرع · ⏰ <b>رد متابعة تلقائي</b> بعد 6 ساعات أو فوراً بالفرع/المندوب</span>
-        <span class="meta" id="rsAutoStatus">جاهز للمراقبة</span>
+        <span><b id="rsApBadge">🟢 التشغيل التلقائي الكامل: شغّال (بدون موافقة)</b> · 🗺️ خارج طرابلس: 🥇 منطقة ← 🥈 مدينة ← 🥉 فرع · ⏰ تذاكر + متابعة 6س/فرع/مندوب تلقائياً</span>
+        <span class="meta"><span id="rsAutoStatus">جاهز للمراقبة</span> <button type="button" class="nf-mini" id="rsApToggleBtn">⏸️ إيقاف</button></span>
       </div>
       <div class="rscount" id="rsCounts"></div>
       <div class="rs-subtabs" id="rsViewTabs" hidden>
@@ -1521,7 +1521,7 @@
       </div>
       <div id="rsPairs"><div class="empty">اضغط « طابق المرتجعات مع الطلبيات » للفرز الذكي (جاهز / مراجعة / موقوف).</div></div>
       <div class="rsres" id="rsRes"></div>
-      <details class="blk" id="rsUnBox" hidden><summary>طلبيات بلا مرتجع مطابق (<span id="rsUnN">0</span>)</summary><div id="rsUn"></div></details>
+      <details class="blk" id="rsUnBox" hidden><summary>⏳ طلبيات بانتظار مرتجع أو دخول النورس (<span id="rsUnN">0</span>)</summary><div id="rsUn"></div></details>
       <details class="blk" id="rsAutoDrawer" style="margin-top:12px">
         <summary>⏰ متابعة الـ 6 ساعات وسجل التذاكر التلقائية (<span id="rsFuN">0</span> نشط)</summary>
         <div id="rsFuBox" style="margin-top:10px"></div>
@@ -1891,6 +1891,9 @@
         icon: "🛒",
         soundKind: "order",
       });
+    }
+    if (newOrders.length && isOwner() && !demo && typeof rsIsAutoPilotOn === "function" && rsIsAutoPilotOn() && !RS_QA_SAFE) {
+      setTimeout(() => runAutoPilotCycle(false), 3000);
     }
     if (newAbandons.length) {
       const a = newAbandons[0];
@@ -2784,8 +2787,12 @@
   const RS_LOG_KEY = "rs_auto_log_v1";
   const RS_FOLLOWUP_KEY = "rs_ticket_followup_v1";
   const RS_FOLLOWUP_MS = 6 * 3600 * 1000;
+  const RS_AUTOPILOT_KEY = "rs_autopilot_on_v1";
+  const RS_AUTOPILOT_MS = 10 * 60 * 1000;
+  const RS_QA_SAFE = new URLSearchParams(location.search).get("qa") === "1";
+  const rsIsAutoPilotOn = () => localStorage.getItem(RS_AUTOPILOT_KEY) !== "0";
 
-  let rs = { match: null, pending: null, sel: new Set(), loading: false, autoTimer: null, autoBusy: false, fuTimer: null, fuBusy: false, viewTab: "ready", zoneOverrides: {}, zoneEdits: {}, unlockedPhones: new Set() };
+  let rs = { match: null, pending: null, sel: new Set(), loading: false, autoTimer: null, autoBusy: false, fuTimer: null, fuBusy: false, apTimer: null, apBusy: false, apLastRun: "", viewTab: "ready", zoneOverrides: {}, zoneEdits: {}, unlockedPhones: new Set() };
   const PR = { arencia: "Arencia", retinal: "رتينال", other: "منتج آخر" };
   const ph0 = (p) => { const d = String(p || "").replace(/\D/g, "").slice(-9); return d ? "0" + d : ""; };
   const ph9 = (p) => String(p || "").replace(/\D/g, "").slice(-9);
@@ -3110,14 +3117,24 @@
       ${rows || `<div class="sub">لا توجد تذاكر قيد مراقبة الـ 6 ساعات حالياً. أي تذكرة تُفتح تلقائياً بعد إعادة الإرسال تُضاف هنا مباشرةً.</div>`}`;
   }
   function rsUpdateAutoUi() {
-    const st = $("rsAutoStatus"), logEl = $("rsAutoLog");
+    const st = $("rsAutoStatus"), logEl = $("rsAutoLog"), badge = $("rsApBadge"), togBtn = $("rsApToggleBtn");
+    const apOn = rsIsAutoPilotOn();
+    if (badge) {
+      badge.textContent = rs.apBusy
+        ? "⏳ التشغيل التلقائي: جاري المطابقة والإرسال…"
+        : apOn
+          ? "🟢 التشغيل التلقائي الكامل: شغّال (بدون موافقة)"
+          : "⏸️ التشغيل التلقائي: متوقف مؤقتاً";
+    }
+    if (togBtn) togBtn.textContent = apOn ? "⏸️ إيقاف" : "▶️ تشغيل";
     const watch = rsGetWatch();
     const activeFu = rsGetFollowUps().filter(isFuActive).length;
     if (st) {
       const parts = [];
-      if (watch.length) parts.push(`⏳ بانتظار فتح التذكرة: ${watch.length}`);
-      if (activeFu) parts.push(`⏰ متابعة 6 ساعات: ${activeFu}`);
-      st.textContent = parts.length ? parts.join(" · ") : "مفعّل تلقائياً — جاهز للمراقبة";
+      if (rs.apLastRun) parts.push(`آخر فحص ${rs.apLastRun}`);
+      if (watch.length) parts.push(`⏳ بانتظار التذكرة: ${watch.length}`);
+      if (activeFu) parts.push(`⏰ متابعة 6س: ${activeFu}`);
+      st.textContent = parts.length ? parts.join(" · ") : (apOn ? "جاهز للمراقبة" : "متوقف");
     }
     if ($("rsFuN")) $("rsFuN").textContent = activeFu;
     renderFollowUpBox();
@@ -3412,7 +3429,14 @@
 
     const usedCodes = new Set(valid.map((v) => v.ret && v.ret.code).filter(Boolean));
     const pendCodes = new Set((rs.pending || []).map((x) => x.code));
-    const remainingUnmatched = (m.unmatched || []).filter((_, ui) => !promotedUnmatched || !promotedUnmatched.has(ui));
+    const sentPhones = new Set(rsGetSentLog().map((x) => ph9(x.phone)).filter((x) => x.length >= 8));
+    const nwActivePhones = new Set(Array.isArray(nw.list) ? nw.list.filter((x) => [1, 2, 3, 4, 7, 8, 10, 13, 14, 16, 17, 20, 22, 23].includes(x.statusCode)).map((x) => ph9(x.phone)).filter((x) => x.length >= 8) : []);
+    const remainingUnmatched = (m.unmatched || []).filter((u, ui) => {
+      if (promotedUnmatched && promotedUnmatched.has(ui)) return false;
+      const p9 = ph9(u && u.order && u.order.phone);
+      if (p9 && (sentPhones.has(p9) || nwActivePhones.has(p9))) return false;
+      return true;
+    });
     const allUnmatched = [...blockedZone, ...remainingUnmatched];
     $("rsUnBox").hidden = !allUnmatched.length;
     $("rsUnN").textContent = allUnmatched.length;
@@ -3707,6 +3731,101 @@
     }
   }
 
+  // --- Full Zero-Click Auto-Pilot Engine (match -> safe auto-resend -> auto-ticket -> 6h/branch/courier escalation) ---
+  async function runAutoPilotCycle(manualTrigger) {
+    if (rs.apBusy || !isOwner() || demo) return;
+    if (!manualTrigger && (!rsIsAutoPilotOn() || RS_QA_SAFE)) return;
+    rs.apBusy = true;
+    rsUpdateAutoUi();
+    try {
+      const [matchRes, pendRes, nwRes] = await Promise.all([
+        api("POST", { action: "nw-rs-match", hours: 48 }),
+        api("POST", { action: "nw-rs-pending" }).catch(() => ({ items: [] })),
+        api("POST", { action: "nw-list", days: 30 }).catch(() => null),
+      ]);
+      if (nwRes && Array.isArray(nwRes.shipments)) {
+        nw.list = nwRes.shipments;
+        nw.statuses = nwRes.statuses || nw.statuses || {};
+        nw.loadedAt = Date.now();
+      }
+      if (pendRes && Array.isArray(pendRes.items)) rs.pending = pendRes.items;
+      rs.match = matchRes;
+      rs.apLastRun = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+
+      const { valid, ready, review } = evaluatePairs(rs.match);
+      rs._evalPairs = valid;
+      // STRICT auto-send safety: ONLY brand-new verified never-sent `ready` pairs (never same-branch unverified, never review, never blocked!)
+      const seen = new Set();
+      const autoItems = [];
+      for (const p of ready) {
+        if (p._blocked || p._sameBranchRecovered || p._bucket !== "ready") continue;
+        const p9 = ph9(p.order.phone);
+        if (p9 && seen.has(p9)) continue;
+        if (p9) seen.add(p9);
+        const isTrp = p._isTripoli;
+        const useZone = !isTrp && !!p.ret.hasZone;
+        const zoneVal = useZone ? (rs.zoneEdits[p.ret.code] != null ? rs.zoneEdits[p.ret.code] : (p.zone != null ? p.zone : p.order.addr)) : "";
+        autoItems.push({
+          code: p.ret.code,
+          where: p.ret.where,
+          hasZone: useZone,
+          zone: zoneVal,
+          no: p.order.no,
+          src: p.order.src || "nn",
+          key: p.order.key || "",
+          name: p.order.name,
+          phone: p.order.phone,
+          city: p.order.city,
+          prod: p.order.prod,
+          qty: p.order.qty,
+        });
+      }
+
+      if (autoItems.length) {
+        const j = await api("POST", { action: "nw-rs-resend", items: autoItems });
+        const okItems = (j && Array.isArray(j.results) ? j.results : []).filter((r) => r.ok);
+        const watch = rsGetWatch();
+        for (const r of okItems) {
+          const srcItem = autoItems.find((it) => it.code === r.code);
+          if (srcItem) rsRecordSent(srcItem);
+          if (!watch.some((w) => w.code === r.code)) {
+            watch.push({
+              code: r.code,
+              name: srcItem ? srcItem.name : "",
+              phone: srcItem ? srcItem.phone : "",
+              city: srcItem ? srcItem.city : "",
+              zone: srcItem ? srcItem.zone : "",
+              at: new Date().toISOString(),
+            });
+          }
+          rsAddAutoLog(`🤖 إعادة إرسال تلقائية #${r.code} ← ${srcItem ? (srcItem.name || "") + " (" + (srcItem.city || "") + ")" : ""}`);
+        }
+        rsSaveWatch(watch);
+        if (okItems.length) {
+          addNotif({
+            title: `🤖 إعادة إرسال تلقائية (${okItems.length} طرد)`,
+            body: autoItems.slice(0, 2).map((x) => `${x.name || "زبون"} (${x.city || ""})`).join(" · "),
+            tab: "resend",
+            icon: "♻️",
+            soundKind: "order",
+          });
+          if ($("rsRes")) {
+            $("rsRes").innerHTML = `<div class="panel"><h3>🤖 آخر إرسال تلقائي: ${okItems.length} / ${autoItems.length}</h3>` + (j.results || []).map((r) => `<div>${r.ok ? "✅" : "❌"} <b dir="ltr">#${esc(r.code)}</b> ${esc(r.error || "أُرسل تلقائياً — جاري فتح التذكرة ومتابعة 6س/فرع/مندوب")}</div>`).join("") + `</div>`;
+          }
+          scheduleAutoTicketPoll(8000);
+        }
+      }
+      rs.viewTab = ready.length ? "ready" : (review.length ? "review" : "blocked");
+      renderResend();
+      if (tab === "home") renderHome();
+    } catch (err) {
+      rsAddAutoLog(`فشل مؤقت للفحص التلقائي: ${err.message}`);
+    } finally {
+      rs.apBusy = false;
+      rsUpdateAutoUi();
+    }
+  }
+
   function rsStartBackgroundLoops() {
     if (rsGetWatch().length) scheduleAutoTicketPoll(4000);
     if (rs.fuTimer) clearInterval(rs.fuTimer);
@@ -3716,6 +3835,22 @@
     rs.fuTimer = setInterval(() => {
       if (!$("appView").hidden && !demo && isOwner()) runSixHourFollowUpCheck(false);
     }, 600000);
+    if (rs.apTimer) clearInterval(rs.apTimer);
+    if (rsIsAutoPilotOn() && !RS_QA_SAFE) {
+      setTimeout(() => runAutoPilotCycle(false), 6000);
+    }
+    rs.apTimer = setInterval(() => {
+      if (!$("appView").hidden && !demo && isOwner() && rsIsAutoPilotOn() && !RS_QA_SAFE) runAutoPilotCycle(false);
+    }, RS_AUTOPILOT_MS);
+  }
+  if ($("rsApToggleBtn")) {
+    $("rsApToggleBtn").onclick = () => {
+      const next = !rsIsAutoPilotOn();
+      localStorage.setItem(RS_AUTOPILOT_KEY, next ? "1" : "0");
+      rsUpdateAutoUi();
+      toast(next ? "🤖 تم تفعيل التشغيل التلقائي الكامل" : "⏸️ تم إيقاف التشغيل التلقائي مؤقتاً");
+      if (next && !RS_QA_SAFE && !demo && isOwner()) runAutoPilotCycle(false);
+    };
   }
 
   $("rsGoBtn").onclick = async () => {
