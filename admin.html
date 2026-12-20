@@ -2561,13 +2561,29 @@
     if (nwRow["Statut"] !== "Confirmé" && !confirm("Cette commande n'est pas « Confirmé ». L'envoyer quand même à Nawris ?")) return;
     b.disabled = true; b.textContent = "…";
     try {
-      const j = await api("POST", { action: "nawris-prepare", key: nwRow._key });
+      const [j] = await Promise.all([
+        api("POST", { action: "nawris-prepare", key: nwRow._key }),
+        (!Array.isArray(nw.list) || Date.now() - (nw.loadedAt || 0) > 5 * 60 * 1000)
+          ? api("POST", { action: "nw-list", days: 30 }).then((res) => {
+              if (res && Array.isArray(res.shipments)) { nw.list = res.shipments; nw.statuses = res.statuses || nw.statuses || {}; nw.loadedAt = Date.now(); }
+            }).catch(() => null)
+          : Promise.resolve(null),
+        !Array.isArray(rs.pending)
+          ? api("POST", { action: "nw-rs-pending" }).then((res) => {
+              if (res && Array.isArray(res.items)) rs.pending = res.items;
+            }).catch(() => null)
+          : Promise.resolve(null),
+      ]);
       nwRef = j;
       $("nwGov").innerHTML = `<option value="">— choisir —</option>` + j.govs.map((g) => `<option>${esc(g.name)}</option>`).join("");
       $("nwGov").value = j.guess.government || "";
       nwAreas($("nwGov").value);
       $("nwArea").value = j.guess.area || "";
       $("nwSum").innerHTML = `<b>${esc(nwRow["Nom"])}</b> — <span dir="ltr">${esc(nwRow["Téléphone"])}</span><br>📍 ${esc(nwRow["Ville"])}, ${esc(nwRow["Adresse"])}<br>📦 ${esc(nwRow["Produit"])} x${esc(nwRow["Quantité"])} — <b>${money(num(nwRow["Total"]))}</b> à encaisser (livraison payée par la boutique)`;
+      const dupCheck = inspectPhoneHistory(nwRow["Téléphone"]);
+      if (dupCheck.type === "block") {
+        $("nwSum").innerHTML += `<br><span style="display:inline-block;margin-top:6px;padding:4px 8px;border-radius:8px;background:#fee2e2;color:#991b1b;font-weight:800">🚨 تحذير تكرار: هذا الرقم لديه طلبية بالفعل (${esc(dupCheck.source)} #${esc(dupCheck.code)})!</span>`;
+      }
       if (j.rate) $("nwSum").innerHTML += `<br>📊 Chez Nawris : ${rateBadge(j.rate)}`;
       $("nwErr").textContent = j.guess.government ? "" : "Ville non reconnue : choisissez la wilaya.";
       $("nwDlg").showModal();
@@ -2583,8 +2599,29 @@
     if (!$("nwAreaL").hidden && !area) return ($("nwErr").textContent = "Cette wilaya demande une zone.");
     $("nwGo").disabled = true; $("nwGo").textContent = "Envoi…";
     try {
+      await Promise.all([
+        (!Array.isArray(nw.list) || Date.now() - (nw.loadedAt || 0) > 5 * 60 * 1000)
+          ? api("POST", { action: "nw-list", days: 30 }).then((res) => {
+              if (res && Array.isArray(res.shipments)) { nw.list = res.shipments; nw.statuses = res.statuses || nw.statuses || {}; nw.loadedAt = Date.now(); }
+            }).catch(() => null)
+          : Promise.resolve(null),
+        !Array.isArray(rs.pending)
+          ? api("POST", { action: "nw-rs-pending" }).then((res) => {
+              if (res && Array.isArray(res.items)) rs.pending = res.items;
+            }).catch(() => null)
+          : Promise.resolve(null),
+      ]);
+      const dup = inspectPhoneHistory(nwRow["Téléphone"]);
+      if (dup.type === "block") {
+        const ok = confirm(`🚨 تحذير تكرار!\nهذا الرقم (${nwRow["Téléphone"]}) مسجّل بالفعل: ${dup.source} (#${dup.code}).\nهل أنت متأكد أنك تريد إرسال طلبية ثانية لنفس الرقم؟`);
+        if (!ok) {
+          $("nwErr").textContent = `⛔ تم منع الإرسال المكرر (${dup.source} #${dup.code}).`;
+          return;
+        }
+      }
       const j = await api("POST", { action: "nawris-send", key: nwRow._key, government: gov, area });
       Object.assign(nwRow, rowOrder(j.item));
+      rsRecordSent({ code: j.item && j.item.nawris ? j.item.nawris.code : "", phone: nwRow["Téléphone"], name: nwRow["Nom"], city: gov });
       $("nwDlg").close(); renderOrders(); toast("✅ Envoyée à Nawris — code " + j.item.nawris.code);
     } catch (err) { $("nwErr").textContent = "❌ " + err.message; load(); }
     finally { $("nwGo").disabled = false; $("nwGo").textContent = "Envoyer"; }
@@ -3170,6 +3207,24 @@
     // 2. Currently in pending resend list within 7 days
     const hitPend = (rs.pending || []).find((x) => ph9(x.phone) === p9 && x.code !== excludeCode && (!x.at || new Date(x.at).getTime() >= cutoff));
     if (hitPend) return { type: "block", source: "في قائمة الإرسال المعلّقة", code: hitPend.code, count: 1 };
+    // 2b. Active resend follow-up tickets (parcel in Nawris may still show OLD phone until support edits!)
+    const hitFu = rsGetFollowUps().find((x) => !x.resolved && ph9(x.expectedPhone) === p9 && x.code !== excludeCode && x.nCode !== excludeCode);
+    if (hitFu) return { type: "block", source: "تذكرة إعادة إرسال مفتوحة بانتظار التعديل", code: hitFu.nCode || hitFu.code, count: 1 };
+    // 2c. Resend watcher (ticket about to be opened automatically)
+    const hitWatch = rsGetWatch().find((x) => ph9(x.phone) === p9 && x.code !== excludeCode);
+    if (hitWatch) return { type: "block", source: "أُعيد إرساله وبانتظار فتح التذكرة", code: hitWatch.code, count: 1 };
+    // 2d. ERP orders already sent to Nawris within 14 days
+    const erpCutoff = Date.now() - 14 * 86400000;
+    const hitErp = (typeof rows !== "undefined" && Array.isArray(rows) ? rows : []).find((r) => {
+      if (!r || ph9(r["Téléphone"]) !== p9) return false;
+      const st = String(r["Statut"] || "");
+      if (st === "Annulé" || st === "Refusé" || st === "ملغى") return false;
+      const nwCode = String(r["Code Nawris"] || r._nwCode || "").replace(/^#/, "").trim();
+      if (!nwCode || nwCode === excludeCode) return false;
+      const dt = r["Date"] ? new Date(String(r["Date"]).replace(" ", "T")).getTime() : NaN;
+      return Number.isNaN(dt) || dt >= erpCutoff;
+    });
+    if (hitErp) return { type: "block", source: "مبعوثة بالفعل من الـ ERP للنورس", code: String(hitErp["Code Nawris"] || hitErp._nwCode || "").replace(/^#/, "").trim(), count: 1 };
     // 3. Full history across ALL Nawris parcels (last 30 days)
     const nwHits = (nw.list || []).filter((x) => ph9(x.phone) === p9 && x.code !== excludeCode);
     if (!nwHits.length) return { type: "none" };
